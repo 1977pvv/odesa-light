@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Світло · Одеса</title>
+<meta name="claude:search" content="Віджет графіка відключень світла для Одеси, черга 5.1, у стилі рідкого скла. Кругове кільце з таймером показує, скільки лишилося до вимкнення або увімкнення, внизу шкала доби та список інтервалів. Схожий на скляні віджети iOS.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12303a;--muted:rgba(18,48,58,.62);--glass:rgba(255,255,255,.34);--glass2:rgba(255,255,255,.5);
+  --edge:rgba(255,255,255,.75);--shadow:rgba(30,70,90,.22);--base:#e6f8fb;
+  --b1:#5eead4;--b2:#7dd3fc;--b3:#bbf7d0;--accent:#10b981;--track:rgba(255,255,255,.55);
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+body.off{--base:#fff0ea;--b1:#fda4af;--b2:#fdba74;--b3:#fde68a;--accent:#f43f5e}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--ink:#f2f7fb;--muted:rgba(242,247,251,.66);--glass:rgba(255,255,255,.09);--glass2:rgba(255,255,255,.16);
+  --edge:rgba(255,255,255,.28);--shadow:rgba(0,0,0,.5);--base:#0a1a24;--track:rgba(255,255,255,.12);color-scheme:dark}
+  :root:not([data-theme="light"]) body.off{--base:#220f1a}
+}
+:root[data-theme="dark"]{--ink:#f2f7fb;--muted:rgba(242,247,251,.66);--glass:rgba(255,255,255,.09);--glass2:rgba(255,255,255,.16);
+  --edge:rgba(255,255,255,.28);--shadow:rgba(0,0,0,.5);--base:#0a1a24;--track:rgba(255,255,255,.12);color-scheme:dark}
+:root[data-theme="dark"] body.off{--base:#220f1a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;min-height:100%;background:var(--base);color:var(--ink);font-family:"Manrope","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  display:flex;justify-content:center;overflow-x:hidden;transition:background .8s}
+.blob{position:fixed;border-radius:50%;filter:blur(55px);opacity:.85;z-index:0;transition:background .8s;animation:drift 18s ease-in-out infinite alternate}
+.blob.a{width:300px;height:300px;background:var(--b1);top:-60px;left:-80px}
+.blob.b{width:280px;height:280px;background:var(--b2);top:38%;right:-110px;animation-delay:-6s}
+.blob.c{width:320px;height:320px;background:var(--b3);bottom:-90px;left:-60px;animation-delay:-11s}
+@keyframes drift{to{transform:translate(40px,-30px) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}.prog{transition:none!important}}
+main{position:relative;z-index:1;width:100%;max-width:420px;padding:22px 16px 30px;perspective:1000px}
+h1{font-size:15px;font-weight:700;margin:0 4px 14px;color:var(--muted)}
+.glass{position:relative;background:linear-gradient(145deg,var(--glass2),var(--glass));
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  border:1px solid var(--edge);border-radius:32px;
+  box-shadow:0 24px 50px -16px var(--shadow),inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -10px 24px rgba(255,255,255,.12)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 38%)}
+.tilt{transition:transform .25s ease-out;transform-style:preserve-3d;will-change:transform}
+.hero{padding:26px 20px 22px;text-align:center}
+.ringwrap{position:relative;width:236px;height:236px;margin:0 auto 18px;transform:translateZ(40px)}
+.ringwrap svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.track{fill:none;stroke:var(--track);stroke-width:18}
+.prog{fill:none;stroke-width:18;stroke-linecap:round;transition:stroke-dashoffset .9s linear;filter:drop-shadow(0 6px 10px var(--shadow))}
+.shine{fill:none;stroke:rgba(255,255,255,.65);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .9s linear;transform:translate(0,0)}
+.orb{position:absolute;inset:34px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),var(--glass2) 45%,var(--glass) 100%);
+  border:1px solid var(--edge);
+  box-shadow:0 14px 26px -8px var(--shadow),inset 0 -12px 22px rgba(255,255,255,.2),inset 0 3px 6px rgba(255,255,255,.9)}
+:root:not([data-theme="light"]) .orb{}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .orb{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.3),var(--glass2) 50%,var(--glass))}}
+.big{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.5px}
+.cap{margin-top:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.state{font-size:28px;font-weight:800;margin:0;color:var(--accent)}
+.next{margin:6px 0 0;font-size:15px;font-weight:500;color:var(--muted)}
+.panel{margin-top:14px;padding:18px 18px 14px}
+.bar{position:relative;height:24px;border-radius:14px;background:var(--track);overflow:hidden;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.14)}
+.seg{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#fb7185,#f97316);box-shadow:inset 0 2px 0 rgba(255,255,255,.55)}
+.now{position:absolute;top:3px;bottom:3px;width:6px;border-radius:3px;background:#fff;z-index:2;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 0 10px rgba(255,255,255,.9)}
+.ticks{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted);margin:6px 2px 0}
+ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+li{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:16px;font-size:15px;font-weight:700;
+  font-variant-numeric:tabular-nums;background:var(--glass);border:1px solid var(--edge)}
+li span:last-child{font-weight:500;color:var(--muted)}
+li.cur{background:linear-gradient(135deg,rgba(251,113,133,.9),rgba(249,115,22,.9));color:#fff;border-color:rgba(255,255,255,.7);box-shadow:0 8px 18px -6px rgba(244,63,94,.6)}
+li.cur span:last-child{color:rgba(255,255,255,.85)}
+.foot{margin:16px 6px 0;font-size:12px;line-height:1.55;color:var(--muted)}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="on">
+<div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
+<main>
+<h1>Одеса · черга <span id="grp">—</span> · <span id="date"></span></h1>
+<div class="tilt" id="tilt">
+  <section class="glass hero">
+    <div class="ringwrap">
+      <svg viewBox="0 0 200 200">
+        <defs>
+          <linearGradient id="gOn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+          <linearGradient id="gOff" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
+        </defs>
+        <circle class="track" cx="100" cy="100" r="84"/>
+        <circle class="prog" id="prog" cx="100" cy="100" r="84" stroke="url(#gOn)" stroke-dasharray="527.79" stroke-dashoffset="0"/>
+        <circle class="shine" id="shine" cx="100" cy="100" r="78" stroke-dasharray="490.09" stroke-dashoffset="0"/>
+      </svg>
+      <div class="orb"><div class="big" id="big">0:00:00</div><div class="cap" id="cap"></div></div>
+    </div>
+    <p class="state" id="state">…</p>
+    <p class="next" id="next"></p>
+  </section>
+  <section class="glass panel">
+    <div class="bar" id="bar"><div class="now" id="now"></div></div>
+    <div class="ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+    <ul id="list"></ul>
+  </section>
+</div>
+<p class="foot" id="foot"></p>
+</main>
+<script>
+var P=new URLSearchParams(location.search),OFF=[],EMG=P.get("e")==="1";
+(P.get("o")||"").split(",").forEach(function(x){var a=x.split("-"),b=+a[0],c=+a[1];if(a.length===2&&b>=0&&c>b&&c<=1440)OFF.push([b,c])});
+function fmt(m){m=m%1440;var h=Math.floor(m/60),mm=m%60;return (h<10?"0":"")+h+":"+(mm<10?"0":"")+mm}
+function dur(m){var h=Math.floor(m/60),mm=m%60;return (h?h+" год ":"")+(mm?mm+" хв":"")||"0 хв"}
+function build(){
+  var bar=document.getElementById("bar");
+  OFF.forEach(function(s){var d=document.createElement("div");d.className="seg";
+    d.style.left=(s[0]/1440*100)+"%";d.style.width=((s[1]-s[0])/1440*100)+"%";bar.insertBefore(d,document.getElementById("now"))});
+  document.getElementById("date").textContent=new Date().toLocaleDateString("uk-UA",{day:"numeric",month:"long"});
+}
+function tick(){
+  var d=new Date(),n=d.getHours()*60+d.getMinutes(),cur=null,nxt=null;
+  OFF.forEach(function(s){if(n>=s[0]&&n<s[1])cur=s});
+  var state=document.getElementById("state"),next=document.getElementById("next");
+  document.body.className=cur?"off":"on";
+  if(cur){
+    state.textContent="Світла немає";
+    next.textContent="Увімкнуть о "+fmt(cur[1])+" · через "+dur(cur[1]-n);
+  }else{
+    state.textContent="Світло є";
+    OFF.forEach(function(s){if(!nxt&&s[0]>n)nxt=s});
+    next.textContent=nxt?"Вимкнуть о "+fmt(nxt[0])+" · через "+dur(nxt[0]-n):"Сьогодні відключень більше немає";
+  }
+  document.getElementById("now").style.left="calc("+(n/1440*100)+"% - 3px)";
+  var nf=n+d.getSeconds()/60,start=0,end;
+  if(cur){start=cur[0];end=cur[1]}else{OFF.forEach(function(s){if(s[1]<=n)start=s[1]});end=nxt?nxt[0]:1440}
+  var rem=Math.max(0,end-nf),tot=Math.max(1,end-start),secs=Math.round(rem*60);
+  var hh=Math.floor(secs/3600),mi=Math.floor(secs%3600/60),ss=secs%60;
+  document.getElementById("big").textContent=hh+":"+(mi<10?"0":"")+mi+":"+(ss<10?"0":"")+ss;
+  document.getElementById("cap").textContent=cur?"до увімкнення":(nxt?"до вимкнення":"до кінця доби");
+  var f=rem/tot,pr=document.getElementById("prog");
+  pr.setAttribute("stroke",cur?"url(#gOff)":"url(#gOn)");
+  pr.setAttribute("stroke-dashoffset",(527.79*(1-f)).toFixed(2));
+  document.getElementById("shine").setAttribute("stroke-dashoffset",(490.09*(1-f)).toFixed(2));
+  var ul=document.getElementById("list");ul.innerHTML="";
+  OFF.forEach(function(s){var li=document.createElement("li");
+    if(cur===s)li.className="cur";
+    li.innerHTML="<span>"+fmt(s[0])+" – "+fmt(s[1])+"</span><span>"+dur(s[1]-s[0])+"</span>";ul.appendChild(li)});
+}
+(function(){
+  var t=document.getElementById("tilt");
+  function set(x,y){t.style.transform="rotateX("+(-y*9).toFixed(2)+"deg) rotateY("+(x*11).toFixed(2)+"deg)"}
+  window.addEventListener("pointermove",function(e){set(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5)});
+  window.addEventListener("pointerleave",function(){set(0,0)});
+  window.addEventListener("deviceorientation",function(e){
+    if(e.gamma==null)return;set(Math.max(-1,Math.min(1,e.gamma/45))*.5,Math.max(-1,Math.min(1,(e.beta-45)/45))*.5)});
+})();
+function init(){
+  var g=P.get("g"),d=P.get("d"),t="";
+  document.getElementById("grp").textContent=g||"—";
+  if(!g){t="Відкрийте віджет кнопкою в боті: графік підставляється автоматично."}
+  else{
+    var today=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Kyiv"});
+    t=(d&&d!==today)?"⚠️ Дані застаріли (за "+d+"). Відкрийте віджет знову з нового повідомлення /status.":"Дані з бота ДТЕК Одеса за "+(d||"сьогодні")+". Оновити: кнопка «Оновити дані» в чаті з ботом.";
+    if(EMG)t="🚨 Діють аварійні відключення, погодинний графік тимчасово не працює. "+t;
+  }
+  document.getElementById("foot").textContent=t;
+  try{if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}}catch(e){}
+}
+function run(){tick();if(EMG){document.getElementById("state").textContent="Аварійні відключення";document.getElementById("next").textContent="Графік тимчасово не діє"}}
+build();init();run();setInterval(run,1000);
+</script>
+</body>
+</html>
