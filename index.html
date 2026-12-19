@@ -3,708 +3,383 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Світло · Одеса</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>ДТЕК Одеса — Графік відключень</title>
+<script src="https://telegram.org"></script>
 <style>
   :root {
-    --bg-grad-1: #070b14;
-    --bg-grad-2: #0d1628;
-    --glass-bg: rgba(20, 29, 48, 0.56);
-    --glass-tile: rgba(255, 255, 255, 0.055);
-    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-bg: rgba(15, 22, 38, 0.56);
+    --glass-card: rgba(255, 255, 255, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.16);
     --glass-highlight: rgba(255, 255, 255, 0.28);
-    --text-main: #f3f7ff;
-    --text-muted: #93a4c3;
-    --shadow-3d: 0 28px 60px -15px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.22);
-    --accent-on: #10b981;
-    --accent-on-glow: rgba(16, 185, 129, 0.35);
-    --accent-off: #f43f5e;
-    --accent-off-glow: rgba(244, 63, 94, 0.35);
-    --accent-warn: #f59e0b;
+    --text-main: #f8fafc;
+    --text-sub: #94a3b8;
+    --ring-track: rgba(255, 255, 255, 0.10);
+    --ring-bezel: rgba(255, 255, 255, 0.14);
+    --ring-core: rgba(12, 18, 32, 0.72);
+    --shadow-main: 0 28px 60px rgba(0, 0, 0, 0.55);
+    --digit-shadow: 0 4px 18px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.22);
+    --accent-green: #10b981;
+    --accent-red: #f43f5e;
+    --accent-amber: #f59e0b;
     --gx: 50%;
     --gy: 20%;
+    --rx: 0deg;
+    --ry: 0deg;
+    --px: 0px;
+    --py: 0px;
   }
 
-  body.light {
-    --bg-grad-1: #e4ecf7;
-    --bg-grad-2: #f4f7fc;
-    --glass-bg: rgba(255, 255, 255, 0.64);
-    --glass-tile: rgba(255, 255, 255, 0.55);
-    --glass-border: rgba(255, 255, 255, 0.75);
+  [data-theme="light"] {
+    --glass-bg: rgba(255, 255, 255, 0.58);
+    --glass-card: rgba(255, 255, 255, 0.52);
+    --glass-border: rgba(255, 255, 255, 0.85);
     --glass-highlight: rgba(255, 255, 255, 0.95);
     --text-main: #0f172a;
-    --text-muted: #52637e;
-    --shadow-3d: 0 24px 50px -12px rgba(15, 23, 42, 0.14), inset 0 1px 2px rgba(255, 255, 255, 0.9);
-    --accent-on: #059669;
-    --accent-on-glow: rgba(5, 150, 105, 0.25);
-    --accent-off: #e11d48;
-    --accent-off-glow: rgba(225, 29, 72, 0.25);
+    --text-sub: #475569;
+    --ring-track: rgba(15, 23, 42, 0.09);
+    --ring-bezel: rgba(255, 255, 255, 0.88);
+    --ring-core: rgba(255, 255, 255, 0.78);
+    --shadow-main: 0 24px 50px rgba(15, 23, 42, 0.16);
+    --digit-shadow: 0 3px 12px rgba(15, 23, 42, 0.16), 0 1px 0 rgba(255, 255, 255, 0.9);
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    min-height: 100vh;
-    background: radial-gradient(circle at 20% 10%, var(--bg-grad-2), var(--bg-grad-1) 80%);
-    color: var(--text-main);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    overflow-x: hidden;
-    perspective: 1100px;
-    transition: background 0.4s ease, color 0.3s ease;
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  /* Фоновые 3D-сферы для преломления жидкого стекла */
-  .orb {
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(55px);
-    z-index: 0;
-    pointer-events: none;
-    transition: background 0.6s ease, transform 0.2s ease-out;
-  }
-  .orb-1 {
-    width: 240px; height: 240px;
-    top: -40px; left: -40px;
-    background: var(--accent-on-glow);
-  }
-  .orb-2 {
-    width: 260px; height: 260px;
-    bottom: -50px; right: -40px;
-    background: rgba(59, 130, 246, 0.28);
-  }
-  body.state-off .orb-1 { background: var(--accent-off-glow); }
-
-  /* Главная 3D-карточка Liquid Glass */
-  .glass-card {
-    position: relative;
-    z-index: 1;
+  html, body {
     width: 100%;
-    max-width: 410px;
-    border-radius: 30px;
-    padding: 20px;
-    background: var(--glass-bg);
-    backdrop-filter: blur(26px) saturate(165%);
-    -webkit-backdrop-filter: blur(26px) saturate(165%);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--shadow-3d);
-    transform-style: preserve-3d;
-    transition: transform 0.12s ease-out, box-shadow 0.3s ease;
+    min-height: 100dvh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    color: var(--text-main);
+    overflow-x: hidden;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: 10px 12px;
+    transition: color 0.35s ease;
+  }
+
+  /* Живий небосвод від заходу до світанку */
+  .sky-bg {
+    position: fixed;
+    inset: -30px;
+    z-index: -2;
+    transition: background 1.2s ease;
+    background: radial-gradient(circle at 50% 18%, #1e3a8a 0%, #0f172a 55%, #050811 100%);
+  }
+
+  .sky-dawn {
+    background: linear-gradient(175deg, #1e3a5f 0%, #6d597a 36%, #e56b6f 70%, #f4a261 100%);
+  }
+  .sky-day {
+    background: linear-gradient(175deg, #0284c7 0%, #38bdf8 48%, #bae6fd 100%);
+  }
+  .sky-sunset {
+    background: linear-gradient(175deg, #1e1b4b 0%, #581c87 38%, #be185d 72%, #f97316 100%);
+  }
+  .sky-night {
+    background: radial-gradient(circle at 75% 16%, #1e293b 0%, #090d16 55%, #03050a 100%);
+  }
+
+  /* Небесне світило (Сонце або Місяць) з паралаксом */
+  .celestial-layer {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     overflow: hidden;
   }
 
-  /* Динамический блик от гироскопа / касания */
-  .glass-card::before {
+  .celestial-body {
+    position: absolute;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    transform: translate3d(var(--px), var(--py), 0);
+    transition: transform 0.14s ease-out, opacity 0.6s ease;
+  }
+
+  .celestial-sun {
+    top: 6%;
+    right: 12%;
+    background: radial-gradient(circle, #fffbeb 15%, #fde047 52%, rgba(251, 191, 36, 0) 75%);
+    box-shadow: 0 0 65px 22px rgba(253, 224, 71, 0.45);
+  }
+
+  .celestial-sunset-sun {
+    bottom: 14%;
+    left: 14%;
+    width: 130px;
+    height: 130px;
+    background: radial-gradient(circle, #fef08a 10%, #fb923c 48%, rgba(244, 63, 94, 0) 76%);
+    box-shadow: 0 0 75px 26px rgba(249, 115, 22, 0.48);
+  }
+
+  .celestial-moon {
+    top: 7%;
+    right: 14%;
+    width: 78px;
+    height: 78px;
+    background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e2e8f0 55%, #94a3b8 100%);
+    box-shadow: 0 0 42px 12px rgba(226, 232, 240, 0.32), inset -12px -8px 18px rgba(15, 23, 42, 0.35);
+  }
+
+  .stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 15% 18%, rgba(255,255,255,0.85) 50%, transparent 100%),
+      radial-gradient(1px 1px at 32% 10%, rgba(255,255,255,0.65) 50%, transparent 100%),
+      radial-gradient(1.8px 1.8px at 54% 22%, rgba(255,255,255,0.9) 50%, transparent 100%),
+      radial-gradient(1.2px 1.2px at 78% 12%, rgba(255,255,255,0.7) 50%, transparent 100%),
+      radial-gradient(1.4px 1.4px at 86% 32%, rgba(255,255,255,0.75) 50%, transparent 100%),
+      radial-gradient(1px 1px at 22% 38%, rgba(255,255,255,0.6) 50%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  /* 3D Liquid Glass контейнер */
+  .stage {
+    width: 100%;
+    max-width: 440px;
+    min-height: calc(100dvh - 20px);
+    display: flex;
+    perspective: 1100px;
+  }
+
+  .glass-panel {
+    position: relative;
+    width: 100%;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 16px;
+    border-radius: 30px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(26px) saturate(165%);
+    -webkit-backdrop-filter: blur(26px) saturate(165%);
+    border: 1.5px solid var(--glass-border);
+    box-shadow:
+      var(--shadow-main),
+      inset 0 1.5px 1px var(--glass-highlight),
+      inset 0 -1.5px 2px rgba(0, 0, 0, 0.18);
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.14s ease-out, background 0.35s ease, border-color 0.35s ease;
+    overflow: hidden;
+  }
+
+  /* Динамічний відблиск рідкого скла */
+  .glass-panel::before {
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: 30px;
-    background: radial-gradient(circle 260px at var(--gx) var(--gy), var(--glass-highlight), transparent 70%);
-    opacity: 0.35;
     pointer-events: none;
-    z-index: 0;
+    background: radial-gradient(
+      340px circle at var(--gx) var(--gy),
+      rgba(255, 255, 255, 0.22),
+      rgba(255, 255, 255, 0.04) 45%,
+      transparent 75%
+    );
+    mix-blend-mode: screen;
+    z-index: 1;
   }
 
-  .content { position: relative; z-index: 2; }
-
-  /* Шапка */
   .header {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 14px;
+    gap: 10px;
   }
-  .title-wrap { display: flex; flex-direction: column; gap: 2px; }
-  .city-badge {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.4px;
-    color: var(--text-muted);
-    text-transform: uppercase;
-  }
-  .group-title {
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: -0.3px;
-  }
-  .header-actions { display: flex; gap: 8px; }
-  .icon-btn {
-    width: 36px; height: 36px;
-    border-radius: 12px;
-    border: 1px solid var(--glass-border);
-    background: var(--glass-tile);
-    color: var(--text-main);
-    font-size: 16px;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-    transition: transform 0.15s ease, background 0.2s ease;
-  }
-  .icon-btn:active { transform: scale(0.92); }
 
-  /* Приватная капсула 220V (показывается только при наличии ?p=0 или ?p=1) */
-  .p220-pill {
+  .city-date {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-sub);
+  }
+
+  .group-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-top: 2px;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 14px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-card);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+    transition: transform 0.15s ease, border-color 0.25s ease, background 0.25s ease;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+
+  .icon-btn.gyro-active {
+    border-color: rgba(16, 185, 129, 0.75);
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.32), inset 0 1px 0 var(--glass-highlight);
+  }
+
+  /* Капсула приватного датчика 220V */
+  .power-pill {
+    position: relative;
+    z-index: 2;
     display: none;
     align-items: center;
     justify-content: space-between;
     padding: 10px 14px;
-    border-radius: 16px;
-    margin-bottom: 14px;
-    background: var(--glass-tile);
+    border-radius: 18px;
+    background: var(--glass-card);
     border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .p220-pill.visible { display: flex; }
-  .p220-status {
-    display: flex; align-items: center; gap: 7px;
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+    font-size: 13.5px;
     font-weight: 700;
   }
-  .dot-live {
-    width: 9px; height: 9px; border-radius: 50%;
-    background: var(--accent-on);
-    box-shadow: 0 0 10px var(--accent-on);
-    animation: pulse 1.8s infinite;
-  }
-  .p220-pill.off .dot-live {
-    background: var(--accent-off);
-    box-shadow: 0 0 10px var(--accent-off);
-  }
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.35); opacity: 0.65; }
+
+  .power-pill.visible {
+    display: flex;
   }
 
-  /* Переключатель вкладок Сьогодні / Завтра */
+  .power-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 800;
+  }
+
+  .dot-live {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 10px var(--accent-green);
+  }
+
+  .dot-off {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-red);
+    box-shadow: 0 0 10px var(--accent-red);
+  }
+
+  /* Перемикач Сьогодні / Завтра */
   .tabs {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
-    padding: 5px;
-    border-radius: 16px;
-    background: var(--glass-tile);
+    padding: 4px;
+    border-radius: 18px;
+    background: var(--glass-card);
     border: 1px solid var(--glass-border);
-    margin-bottom: 16px;
-  }
-  .tab-btn {
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 13px;
-    font-weight: 700;
-    padding: 9px 10px;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: all 0.25s ease;
-  }
-  .tab-btn.active {
-    background: var(--glass-bg);
-    color: var(--text-main);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255,255,255,0.25);
   }
 
-  /* 3D-сфера статуса и таймера */
+  .tab-btn {
+    padding: 9px 10px;
+    border: none;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+
+  .tab-btn.active {
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--text-main);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14), inset 0 1px 0 var(--glass-highlight);
+  }
+
+  [data-theme="light"] .tab-btn.active {
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  /* Збільшений об'ємний 3D-циферблат */
   .dial-wrap {
     position: relative;
-    width: 196px;
-    height: 196px;
-    margin: 4px auto 18px;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 6px 0;
     transform: translateZ(18px);
   }
-  .dial-svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    transform: rotate(-90deg);
-    filter: drop-shadow(0 10px 18px rgba(0,0,0,0.25));
-  }
-  .dial-track {
-    fill: none;
-    stroke: var(--glass-tile);
-    stroke-width: 12;
-  }
-  .dial-progress {
-    fill: none;
-    stroke: var(--accent-on);
-    stroke-width: 12;
-    stroke-linecap: round;
-    transition: stroke-dashoffset 0.6s ease, stroke 0.4s ease;
-  }
-  body.state-off .dial-progress { stroke: var(--accent-off); }
 
-  .dial-center {
-    width: 146px;
-    height: 146px;
+  .dial-box {
+    position: relative;
+    width: 248px;
+    height: 248px;
     border-radius: 50%;
-    background: var(--glass-tile);
-    border: 1px solid var(--glass-border);
-    box-shadow: inset 0 4px 12px rgba(255,255,255,0.14), 0 10px 24px rgba(0,0,0,0.2);
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    padding: 10px;
-  }
-  .state-label {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-    color: var(--accent-on);
-    margin-bottom: 4px;
-  }
-  body.state-off .state-label { color: var(--accent-off); }
-  .timer-val {
-    font-size: 26px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.5px;
-    line-height: 1.1;
-  }
-  .timer-sub {
-    font-size: 11px;
-    color: var(--text-muted);
-    margin-top: 4px;
+    background: radial-gradient(circle at 30% 25%, var(--glass-highlight), var(--glass-card) 68%);
+    border: 2px solid var(--ring-bezel);
+    box-shadow:
+      0 22px 44px rgba(0, 0, 0, 0.28),
+      inset 0 2px 3px var(--glass-highlight),
+      inset 0 -8px 18px rgba(0, 0, 0, 0.22);
   }
 
-  /* 24-часовая 3D-шкала суток */
-  .timeline-box {
-    background: var(--glass-tile);
-    border: 1px solid var(--glass-border);
-    border-radius: 18px;
-    padding: 12px 14px;
-    margin-bottom: 14px;
-  }
-  .timeline-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--text-muted);
-    font-weight: 600;
-    margin-bottom: 8px;
-  }
-  .bar-24 {
-    position: relative;
-    height: 14px;
-    border-radius: 8px;
-    background: rgba(16, 185, 129, 0.26);
-    border: 1px solid rgba(16, 185, 129, 0.35);
+  .dial-svg {
+    position: absolute;
+    inset: 8px;
+    width: calc(100% - 16px);
+    height: calc(100% - 16px);
+    transform: rotate(-90deg);
     overflow: visible;
   }
-  .outage-seg {
-    position: absolute;
-    top: -1px;
-    height: 14px;
-    background: linear-gradient(180deg, #fb7185, #e11d48);
-    border-radius: 5px;
-    box-shadow: 0 2px 8px rgba(225, 29, 72, 0.45);
-  }
-  .now-pin {
-    position: absolute;
-    top: -4px;
-    width: 3px;
-    height: 20px;
-    background: #ffffff;
-    border-radius: 2px;
-    box-shadow: 0 0 8px #ffffff, 0 0 3px #000;
-    transform: translateX(-50%);
-    z-index: 3;
-  }
-  body.light .now-pin { background: #0f172a; box-shadow: 0 0 6px rgba(15,23,42,0.5); }
 
-  .ticks {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    color: var(--text-muted);
-    margin-top: 6px;
-    font-weight: 600;
+  .ring-bg {
+    fill: none;
+    stroke: var(--ring-track);
+    stroke-width: 14;
   }
 
-  /* Список интервалов */
-  .intervals-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .iv-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    border-radius: 14px;
-    background: var(--glass-tile);
-    border: 1px solid var(--glass-border);
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .iv-time { display: flex; align-items: center; gap: 8px; font-weight: 700; }
-  .iv-badge {
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 8px;
-    background: rgba(244, 63, 94, 0.16);
-    color: var(--accent-off);
-    font-weight: 700;
-  }
-  .empty-box {
-    text-align: center;
-    padding: 16px 12px;
-    border-radius: 16px;
-    background: var(--glass-tile);
-    border: 1px solid var(--glass-border);
-    font-size: 13px;
-    color: var(--text-muted);
-    line-height: 1.45;
-  }
-  .emerg-banner {
-    display: none;
-    padding: 9px 12px;
-    border-radius: 14px;
-    margin-bottom: 12px;
-    background: rgba(245, 158, 11, 0.18);
-    border: 1px solid rgba(245, 158, 11, 0.45);
-    color: var(--accent-warn);
-    font-size: 12px;
-    font-weight: 700;
-    text-align: center;
-  }
-  .emerg-banner.visible { display: block; }
-</style>
-</head>
-<body>
-  <div class="orb orb-1" id="orb1"></div>
-  <div class="orb orb-2" id="orb2"></div>
-
-  <div class="glass-card" id="card">
-    <div class="content">
-      <div class="header">
-        <div class="title-wrap">
-          <span class="city-badge" id="dateLabel">Одеса · ДТЕК</span>
-          <div class="group-title" id="groupTitle">Черга —</div>
-        </div>
-        <div class="header-actions">
-          <button class="icon-btn" id="gyroBtn" title="3D Гіроскоп">🧭</button>
-          <button class="icon-btn" id="themeBtn" title="Змінити тему">🌓</button>
-        </div>
-      </div>
-
-      <div class="emerg-banner" id="emergBanner">⚠️ Діють екстрені / аварійні відключення</div>
-
-      <!-- Приватный блок 220V (показывается только при ?p=1 или ?p=0) -->
-      <div class="p220-pill" id="p220Pill">
-        <span>⚡ 220V у квартирі:</span>
-        <span class="p220-status" id="p220Text"><span class="dot-live"></span> Є світло</span>
-      </div>
-
-      <!-- Вкладки Сьогодні / Завтра -->
-      <div class="tabs">
-        <button class="tab-btn active" id="tabToday">Сьогодні</button>
-        <button class="tab-btn" id="tabTomorrow">Завтра</button>
-      </div>
-
-      <!-- 3D Сфера -->
-      <div class="dial-wrap" id="dialWrap">
-        <svg class="dial-svg" viewBox="0 0 200 200">
-          <circle class="dial-track" cx="100" cy="100" r="86"></circle>
-          <circle class="dial-progress" id="dialArc" cx="100" cy="100" r="86" stroke-dasharray="540.35" stroke-dashoffset="0"></circle>
-        </svg>
-        <div class="dial-center">
-          <div class="state-label" id="stateLabel">ЗІ СВІТЛОМ</div>
-          <div class="timer-val" id="timerVal">--:--:--</div>
-          <div class="timer-sub" id="timerSub">за графіком</div>
-        </div>
-      </div>
-
-      <!-- 24-часовая шкала -->
-      <div class="timeline-box">
-        <div class="timeline-head">
-          <span id="summaryOn">💡 Зі світлом: —</span>
-          <span id="summaryOff">🕯️ Без світла: —</span>
-        </div>
-        <div class="bar-24" id="bar24">
-          <div class="now-pin" id="nowPin"></div>
-        </div>
-        <div class="ticks">
-          <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
-        </div>
-      </div>
-
-      <!-- Список интервалов -->
-      <div class="intervals-list" id="intervalsList"></div>
-    </div>
-  </div>
-
-<script>
-  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-  if (tg) {
-    tg.ready();
-    tg.expand();
-    if (tg.colorScheme === "light") document.body.classList.add("light");
-    tg.onEvent("themeChanged", () => {
-      document.body.classList.toggle("light", tg.colorScheme === "light");
-    });
+  .ring-fg {
+    fill: none;
+    stroke: var(--accent-green);
+    stroke-width: 14;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s ease, stroke 0.35s ease;
+    filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.55));
   }
 
-  document.getElementById("themeBtn").addEventListener("click", () => {
-    document.body.classList.toggle("light");
-  });
-
-  // Разбор параметров URL
-  const qs = new URLSearchParams(window.location.search);
-  const group = qs.get("g") || "5.1";
-  const dateStr = qs.get("d") || "";
-  const isEmerg = qs.get("e") === "1";
-  const p220 = qs.get("p"); // "1", "0" или null
-
-  function parseIntervals(raw) {
-    if (!raw || raw === "none") return [];
-    return raw.split(",").map(seg => {
-      const [a, b] = seg.split("-").map(Number);
-      return (Number.isFinite(a) && Number.isFinite(b) && b > a) ? [a, b] : null;
-    }).filter(Boolean);
+  .ring-fg.is-off {
+    stroke: var(--accent-red);
+    filter: drop-shadow(0 0 10px rgba(244, 63, 94, 0.55));
   }
 
-  const todayRaw = qs.get("o") || "";
-  const tomorrowRaw = qs.get("t");
-  const todayIvs = parseIntervals(todayRaw);
-  const hasTomorrow = tomorrowRaw !== null && tomorrowRaw !== "none";
-  const tomorrowIvs = hasTomorrow ? parseIntervals(tomorrowRaw) : [];
-
-  document.getElementById("groupTitle").textContent = `Черга ${group}`;
-  if (dateStr) {
-    const parts = dateStr.split("-");
-    if (parts.length === 3) {
-      document.getElementById("dateLabel").textContent = `Одеса · ${parts[2]}.${parts[1]}.${parts[0]}`;
-    }
-  }
-  if (isEmerg) document.getElementById("emergBanner").classList.add("visible");
-
-  // Приватный датчик 220V
-  if (p220 === "1" || p220 === "0") {
-    const pill = document.getElementById("p220Pill");
-    const txt = document.getElementById("p220Text");
-    pill.classList.add("visible");
-    if (p220 === "0") {
-      pill.classList.add("off");
-      txt.innerHTML = `<span class="dot-live"></span> Немає 220V`;
-    } else {
-      txt.innerHTML = `<span class="dot-live"></span> Є 220V`;
-    }
-  }
-
-  let activeTab = "today";
-  const tabToday = document.getElementById("tabToday");
-  const tabTomorrow = document.getElementById("tabTomorrow");
-
-  tabToday.addEventListener("click", () => {
-    activeTab = "today";
-    tabToday.classList.add("active");
-    tabTomorrow.classList.remove("active");
-    renderView();
-  });
-
-  tabTomorrow.addEventListener("click", () => {
-    activeTab = "tomorrow";
-    tabTomorrow.classList.add("active");
-    tabToday.classList.remove("active");
-    renderView();
-  });
-
-  function fmtHM(mins) {
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-  }
-
-  function fmtDur(mins) {
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    if (h && m) return `${h} год ${m} хв`;
-    if (h) return `${h} год`;
-    return `${m} хв`;
-  }
-
-  function renderView() {
-    const isToday = activeTab === "today";
-    const ivs = isToday ? todayIvs : tomorrowIvs;
-    const bar = document.getElementById("bar24");
-    const list = document.getElementById("intervalsList");
-    const nowPin = document.getElementById("nowPin");
-
-    bar.querySelectorAll(".outage-seg").forEach(el => el.remove());
-
-    if (!isToday && !hasTomorrow) {
-      document.body.classList.remove("state-off");
-      document.getElementById("stateLabel").textContent = "ЗАВТРА";
-      document.getElementById("timerVal").textContent = "Очікується";
-      document.getElementById("timerSub").textContent = "ДТЕК ще не опублікував";
-      document.getElementById("dialArc").style.strokeDashoffset = "0";
-      document.getElementById("summaryOn").textContent = "💡 Зі світлом: —";
-      document.getElementById("summaryOff").textContent = "🕯️ Без світла: —";
-      nowPin.style.display = "none";
-      list.innerHTML = `<div class="empty-box">📅 Графік на завтра ще не опубліковано ДТЕК.<br>Щойно з'явиться — бот надішле сповіщення.</div>`;
-      return;
-    }
-
-    let offMins = 0;
-    ivs.forEach(([a, b]) => {
-      offMins += (b - a);
-      const seg = document.createElement("div");
-      seg.className = "outage-seg";
-      seg.style.left = `${(a / 1440) * 100}%`;
-      seg.style.width = `${((b - a) / 1440) * 100}%`;
-      bar.appendChild(seg);
-    });
-
-    const onMins = 1440 - offMins;
-    document.getElementById("summaryOn").textContent = `💡 Зі світлом: ${fmtDur(onMins)}`;
-    document.getElementById("summaryOff").textContent = `🕯️ Без світла: ${fmtDur(offMins)}`;
-
-    if (ivs.length === 0) {
-      list.innerHTML = `<div class="empty-box">✨ Відключень за графіком не заплановано!</div>`;
-    } else {
-      list.innerHTML = ivs.map(([a, b]) => `
-        <div class="iv-item">
-          <div class="iv-time">🕯️ ${fmtHM(a)} — ${fmtHM(b)}</div>
-          <div class="iv-badge">${fmtDur(b - a)}</div>
-        </div>
-      `).join("");
-    }
-
-    if (!isToday) {
-      document.body.classList.remove("state-off");
-      nowPin.style.display = "none";
-      document.getElementById("stateLabel").textContent = "ПЛАН НА ЗАВТРА";
-      document.getElementById("timerVal").textContent = fmtDur(onMins);
-      document.getElementById("timerSub").textContent = "зі світлом за добу";
-      const circ = 540.35;
-      document.getElementById("dialArc").style.strokeDashoffset = String(circ * (1 - onMins / 1440));
-      return;
-    }
-
-    nowPin.style.display = "block";
-    updateClock();
-  }
-
-  function updateClock() {
-    if (activeTab !== "today") return;
-    const now = new Date();
-    const curSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-    const curMin = curSec / 60;
-
-    document.getElementById("nowPin").style.left = `${(curMin / 1440) * 100}%`;
-
-    let inOutage = null;
-    for (const [a, b] of todayIvs) {
-      if (curMin >= a && curMin < b) {
-        inOutage = [a, b];
-        break;
-      }
-    }
-
-    const circ = 540.35;
-    const arc = document.getElementById("dialArc");
-
-    if (inOutage) {
-      document.body.classList.add("state-off");
-      document.getElementById("stateLabel").textContent = "БЕЗ СВІТЛА";
-      const [a, b] = inOutage;
-      const remSec = Math.max(0, b * 60 - curSec);
-      const totalSec = Math.max(1, (b - a) * 60);
-      const hh = Math.floor(remSec / 3600);
-      const mm = Math.floor((remSec % 3600) / 60);
-      const ss = remSec % 60;
-      document.getElementById("timerVal").textContent = `${hh}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
-      document.getElementById("timerSub").textContent = `увімкнення о ${fmtHM(b)}`;
-      arc.style.strokeDashoffset = String(circ * (1 - remSec / totalSec));
-    } else {
-      document.body.classList.remove("state-off");
-      document.getElementById("stateLabel").textContent = "ЗІ СВІТЛОМ";
-      let nextStart = null;
-      let prevEnd = 0;
-      for (const [a, b] of todayIvs) {
-        if (a > curMin) {
-          nextStart = a;
-          break;
-        }
-        prevEnd = b;
-      }
-      if (nextStart !== null) {
-        const remSec = Math.max(0, nextStart * 60 - curSec);
-        const totalSec = Math.max(1, (nextStart - prevEnd) * 60);
-        const hh = Math.floor(remSec / 3600);
-        const mm = Math.floor((remSec % 3600) / 60);
-        const ss = remSec % 60;
-        document.getElementById("timerVal").textContent = `${hh}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
-        document.getElementById("timerSub").textContent = `відключення о ${fmtHM(nextStart)}`;
-        arc.style.strokeDashoffset = String(circ * (1 - remSec / totalSec));
-      } else {
-        const remSec = Math.max(0, 86400 - curSec);
-        const hh = Math.floor(remSec / 3600);
-        const mm = Math.floor((remSec % 3600) / 60);
-        const ss = remSec % 60;
-        document.getElementById("timerVal").textContent = `${hh}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
-        document.getElementById("timerSub").textContent = "до кінця доби без змін";
-        arc.style.strokeDashoffset = String(circ * (1 - remSec / 86400));
-      }
-    }
-  }
-
-  renderView();
-  setInterval(updateClock, 1000);
-
-  // 3D-адаптация в пространстве (гироскоп + курсор/касание)
-  const card = document.getElementById("card");
-  const orb1 = document.getElementById("orb1");
-  const orb2 = document.getElementById("orb2");
-
-  function applyTilt(rx, ry, gx, gy) {
-    card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-    card.style.setProperty("--gx", `${gx.toFixed(1)}%`);
-    card.style.setProperty("--gy", `${gy.toFixed(1)}%`);
-    orb1.style.transform = `translate(${-ry * 2.2}px, ${rx * 2.2}px)`;
-    orb2.style.transform = `translate(${ry * 2.2}px, ${-rx * 2.2}px)`;
-  }
-
-  function handleOrientation(e) {
-    if (e.beta === null || e.gamma === null) return;
-    const clampedGamma = Math.max(-25, Math.min(25, e.gamma));
-    const clampedBeta = Math.max(-25, Math.min(25, e.beta - 45));
-    const ry = (clampedGamma / 25) * 8;
-    const rx = -(clampedBeta / 25) * 8;
-    const gx = 50 + (clampedGamma / 25) * 40;
-    const gy = 50 + (clampedBeta / 25) * 40;
-    applyTilt(rx, ry, gx, gy);
-  }
-
-  window.addEventListener("deviceorientation", handleOrientation);
-
-  document.getElementById("gyroBtn").addEventListener("click", async () => {
-    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-      try {
-        const res = await DeviceOrientationEvent.requestPermission();
-        if (res === "granted") window.addEventListener("deviceorientation", handleOrientation);
-      } catch (_) {}
-    }
-  });
-
-  document.addEventListener("mousemove", (e) => {
-    const nx = (e.clientX / window.innerWidth) - 0.5;
-    const ny = (e.clientY / window.innerHeight) - 0.5;
-    applyTilt(-ny * 10, nx * 10, (nx + 0.5) * 100, (ny + 0.5) * 100);
-  });
-
-  document.addEventListener("mouseleave", () => applyTilt(0, 0, 50, 20));
-</script>
-</body>
-</html>
+  .dial-core {
