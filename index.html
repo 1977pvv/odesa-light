@@ -1,170 +1,710 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Світло · Одеса</title>
-<meta name="claude:search" content="Віджет графіка відключень світла для Одеси, черга 5.1, у стилі рідкого скла. Кругове кільце з таймером показує, скільки лишилося до вимкнення або увімкнення, внизу шкала доби та список інтервалів. Схожий на скляні віджети iOS.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
-<style>
-:root{
-  --ink:#12303a;--muted:rgba(18,48,58,.62);--glass:rgba(255,255,255,.34);--glass2:rgba(255,255,255,.5);
-  --edge:rgba(255,255,255,.75);--shadow:rgba(30,70,90,.22);--base:#e6f8fb;
-  --b1:#5eead4;--b2:#7dd3fc;--b3:#bbf7d0;--accent:#10b981;--track:rgba(255,255,255,.55);
-  color-scheme:light;
-  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
-}
-body.off{--base:#fff0ea;--b1:#fda4af;--b2:#fdba74;--b3:#fde68a;--accent:#f43f5e}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--ink:#f2f7fb;--muted:rgba(242,247,251,.66);--glass:rgba(255,255,255,.09);--glass2:rgba(255,255,255,.16);
-  --edge:rgba(255,255,255,.28);--shadow:rgba(0,0,0,.5);--base:#0a1a24;--track:rgba(255,255,255,.12);color-scheme:dark}
-  :root:not([data-theme="light"]) body.off{--base:#220f1a}
-}
-:root[data-theme="dark"]{--ink:#f2f7fb;--muted:rgba(242,247,251,.66);--glass:rgba(255,255,255,.09);--glass2:rgba(255,255,255,.16);
-  --edge:rgba(255,255,255,.28);--shadow:rgba(0,0,0,.5);--base:#0a1a24;--track:rgba(255,255,255,.12);color-scheme:dark}
-:root[data-theme="dark"] body.off{--base:#220f1a}
-*{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
-body{margin:0;min-height:100%;background:var(--base);color:var(--ink);font-family:"Manrope","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
-  display:flex;justify-content:center;overflow-x:hidden;transition:background .8s}
-.blob{position:fixed;border-radius:50%;filter:blur(55px);opacity:.85;z-index:0;transition:background .8s;animation:drift 18s ease-in-out infinite alternate}
-.blob.a{width:300px;height:300px;background:var(--b1);top:-60px;left:-80px}
-.blob.b{width:280px;height:280px;background:var(--b2);top:38%;right:-110px;animation-delay:-6s}
-.blob.c{width:320px;height:320px;background:var(--b3);bottom:-90px;left:-60px;animation-delay:-11s}
-@keyframes drift{to{transform:translate(40px,-30px) scale(1.12)}}
-@media (prefers-reduced-motion:reduce){.blob{animation:none}.prog{transition:none!important}}
-main{position:relative;z-index:1;width:100%;max-width:420px;padding:22px 16px 30px;perspective:1000px}
-h1{font-size:15px;font-weight:700;margin:0 4px 14px;color:var(--muted)}
-.glass{position:relative;background:linear-gradient(145deg,var(--glass2),var(--glass));
-  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
-  border:1px solid var(--edge);border-radius:32px;
-  box-shadow:0 24px 50px -16px var(--shadow),inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -10px 24px rgba(255,255,255,.12)}
-.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(160deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 38%)}
-.tilt{transition:transform .25s ease-out;transform-style:preserve-3d;will-change:transform}
-.hero{padding:26px 20px 22px;text-align:center}
-.ringwrap{position:relative;width:236px;height:236px;margin:0 auto 18px;transform:translateZ(40px)}
-.ringwrap svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.track{fill:none;stroke:var(--track);stroke-width:18}
-.prog{fill:none;stroke-width:18;stroke-linecap:round;transition:stroke-dashoffset .9s linear;filter:drop-shadow(0 6px 10px var(--shadow))}
-.shine{fill:none;stroke:rgba(255,255,255,.65);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .9s linear;transform:translate(0,0)}
-.orb{position:absolute;inset:34px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),var(--glass2) 45%,var(--glass) 100%);
-  border:1px solid var(--edge);
-  box-shadow:0 14px 26px -8px var(--shadow),inset 0 -12px 22px rgba(255,255,255,.2),inset 0 3px 6px rgba(255,255,255,.9)}
-:root:not([data-theme="light"]) .orb{}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .orb{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.3),var(--glass2) 50%,var(--glass))}}
-.big{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.5px}
-.cap{margin-top:8px;font-size:13px;font-weight:700;color:var(--muted)}
-.state{font-size:28px;font-weight:800;margin:0;color:var(--accent)}
-.next{margin:6px 0 0;font-size:15px;font-weight:500;color:var(--muted)}
-.panel{margin-top:14px;padding:18px 18px 14px}
-.bar{position:relative;height:24px;border-radius:14px;background:var(--track);overflow:hidden;
-  box-shadow:inset 0 2px 5px rgba(0,0,0,.14)}
-.seg{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#fb7185,#f97316);box-shadow:inset 0 2px 0 rgba(255,255,255,.55)}
-.now{position:absolute;top:3px;bottom:3px;width:6px;border-radius:3px;background:#fff;z-index:2;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 0 10px rgba(255,255,255,.9)}
-.ticks{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted);margin:6px 2px 0}
-ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-li{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:16px;font-size:15px;font-weight:700;
-  font-variant-numeric:tabular-nums;background:var(--glass);border:1px solid var(--edge)}
-li span:last-child{font-weight:500;color:var(--muted)}
-li.cur{background:linear-gradient(135deg,rgba(251,113,133,.9),rgba(249,115,22,.9));color:#fff;border-color:rgba(255,255,255,.7);box-shadow:0 8px 18px -6px rgba(244,63,94,.6)}
-li.cur span:last-child{color:rgba(255,255,255,.85)}
-.foot{margin:16px 6px 0;font-size:12px;line-height:1.55;color:var(--muted)}
-</style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg-grad-1: #070b14;
+    --bg-grad-2: #0d1628;
+    --glass-bg: rgba(20, 29, 48, 0.56);
+    --glass-tile: rgba(255, 255, 255, 0.055);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-highlight: rgba(255, 255, 255, 0.28);
+    --text-main: #f3f7ff;
+    --text-muted: #93a4c3;
+    --shadow-3d: 0 28px 60px -15px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+    --accent-on: #10b981;
+    --accent-on-glow: rgba(16, 185, 129, 0.35);
+    --accent-off: #f43f5e;
+    --accent-off-glow: rgba(244, 63, 94, 0.35);
+    --accent-warn: #f59e0b;
+    --gx: 50%;
+    --gy: 20%;
+  }
+
+  body.light {
+    --bg-grad-1: #e4ecf7;
+    --bg-grad-2: #f4f7fc;
+    --glass-bg: rgba(255, 255, 255, 0.64);
+    --glass-tile: rgba(255, 255, 255, 0.55);
+    --glass-border: rgba(255, 255, 255, 0.75);
+    --glass-highlight: rgba(255, 255, 255, 0.95);
+    --text-main: #0f172a;
+    --text-muted: #52637e;
+    --shadow-3d: 0 24px 50px -12px rgba(15, 23, 42, 0.14), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+    --accent-on: #059669;
+    --accent-on-glow: rgba(5, 150, 105, 0.25);
+    --accent-off: #e11d48;
+    --accent-off-glow: rgba(225, 29, 72, 0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    background: radial-gradient(circle at 20% 10%, var(--bg-grad-2), var(--bg-grad-1) 80%);
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-x: hidden;
+    perspective: 1100px;
+    transition: background 0.4s ease, color 0.3s ease;
+  }
+
+  /* Фоновые 3D-сферы для преломления жидкого стекла */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(55px);
+    z-index: 0;
+    pointer-events: none;
+    transition: background 0.6s ease, transform 0.2s ease-out;
+  }
+  .orb-1 {
+    width: 240px; height: 240px;
+    top: -40px; left: -40px;
+    background: var(--accent-on-glow);
+  }
+  .orb-2 {
+    width: 260px; height: 260px;
+    bottom: -50px; right: -40px;
+    background: rgba(59, 130, 246, 0.28);
+  }
+  body.state-off .orb-1 { background: var(--accent-off-glow); }
+
+  /* Главная 3D-карточка Liquid Glass */
+  .glass-card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 410px;
+    border-radius: 30px;
+    padding: 20px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(26px) saturate(165%);
+    -webkit-backdrop-filter: blur(26px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-3d);
+    transform-style: preserve-3d;
+    transition: transform 0.12s ease-out, box-shadow 0.3s ease;
+    overflow: hidden;
+  }
+
+  /* Динамический блик от гироскопа / касания */
+  .glass-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 30px;
+    background: radial-gradient(circle 260px at var(--gx) var(--gy), var(--glass-highlight), transparent 70%);
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .content { position: relative; z-index: 2; }
+
+  /* Шапка */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .title-wrap { display: flex; flex-direction: column; gap: 2px; }
+  .city-badge {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .group-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .header-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-tile);
+    color: var(--text-main);
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    transition: transform 0.15s ease, background 0.2s ease;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+
+  /* Приватная капсула 220V (показывается только при наличии ?p=0 или ?p=1) */
+  .p220-pill {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+    background: var(--glass-tile);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .p220-pill.visible { display: flex; }
+  .p220-status {
+    display: flex; align-items: center; gap: 7px;
+    font-weight: 700;
+  }
+  .dot-live {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--accent-on);
+    box-shadow: 0 0 10px var(--accent-on);
+    animation: pulse 1.8s infinite;
+  }
+  .p220-pill.off .dot-live {
+    background: var(--accent-off);
+    box-shadow: 0 0 10px var(--accent-off);
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.65; }
+  }
+
+  /* Переключатель вкладок Сьогодні / Завтра */
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 16px;
+    background: var(--glass-tile);
+    border: 1px solid var(--glass-border);
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .tab-btn.active {
+    background: var(--glass-bg);
+    color: var(--text-main);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+
+  /* 3D-сфера статуса и таймера */
+  .dial-wrap {
+    position: relative;
+    width: 196px;
+    height: 196px;
+    margin: 4px auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateZ(18px);
+  }
+  .dial-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,0.25));
+  }
+  .dial-track {
+    fill: none;
+    stroke: var(--glass-tile);
+    stroke-width: 12;
+  }
+  .dial-progress {
+    fill: none;
+    stroke: var(--accent-on);
+    stroke-width: 12;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s ease, stroke 0.4s ease;
+  }
+  body.state-off .dial-progress { stroke: var(--accent-off); }
+
+  .dial-center {
+    width: 146px;
+    height: 146px;
+    border-radius: 50%;
+    background: var(--glass-tile);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 4px 12px rgba(255,255,255,0.14), 0 10px 24px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+  }
+  .state-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--accent-on);
+    margin-bottom: 4px;
+  }
+  body.state-off .state-label { color: var(--accent-off); }
+  .timer-val {
+    font-size: 26px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .timer-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* 24-часовая 3D-шкала суток */
+  .timeline-box {
+    background: var(--glass-tile);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .timeline-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .bar-24 {
+    position: relative;
+    height: 14px;
+    border-radius: 8px;
+    background: rgba(16, 185, 129, 0.26);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    overflow: visible;
+  }
+  .outage-seg {
+    position: absolute;
+    top: -1px;
+    height: 14px;
+    background: linear-gradient(180deg, #fb7185, #e11d48);
+    border-radius: 5px;
+    box-shadow: 0 2px 8px rgba(225, 29, 72, 0.45);
+  }
+  .now-pin {
+    position: absolute;
+    top: -4px;
+    width: 3px;
+    height: 20px;
+    background: #ffffff;
+    border-radius: 2px;
+    box-shadow: 0 0 8px #ffffff, 0 0 3px #000;
+    transform: translateX(-50%);
+    z-index: 3;
+  }
+  body.light .now-pin { background: #0f172a; box-shadow: 0 0 6px rgba(15,23,42,0.5); }
+
+  .ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  /* Список интервалов */
+  .intervals-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .iv-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--glass-tile);
+    border: 1px solid var(--glass-border);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .iv-time { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  .iv-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: rgba(244, 63, 94, 0.16);
+    color: var(--accent-off);
+    font-weight: 700;
+  }
+  .empty-box {
+    text-align: center;
+    padding: 16px 12px;
+    border-radius: 16px;
+    background: var(--glass-tile);
+    border: 1px solid var(--glass-border);
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .emerg-banner {
+    display: none;
+    padding: 9px 12px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: var(--accent-warn);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .emerg-banner.visible { display: block; }
+</style>
 </head>
-<body class="on">
-<div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
-<main>
-<h1>Одеса · черга <span id="grp">—</span> · <span id="date"></span></h1>
-<div class="tilt" id="tilt">
-  <section class="glass hero">
-    <div class="ringwrap">
-      <svg viewBox="0 0 200 200">
-        <defs>
-          <linearGradient id="gOn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
-          <linearGradient id="gOff" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
-        </defs>
-        <circle class="track" cx="100" cy="100" r="84"/>
-        <circle class="prog" id="prog" cx="100" cy="100" r="84" stroke="url(#gOn)" stroke-dasharray="527.79" stroke-dashoffset="0"/>
-        <circle class="shine" id="shine" cx="100" cy="100" r="78" stroke-dasharray="490.09" stroke-dashoffset="0"/>
-      </svg>
-      <div class="orb"><div class="big" id="big">0:00:00</div><div class="cap" id="cap"></div></div>
+<body>
+  <div class="orb orb-1" id="orb1"></div>
+  <div class="orb orb-2" id="orb2"></div>
+
+  <div class="glass-card" id="card">
+    <div class="content">
+      <div class="header">
+        <div class="title-wrap">
+          <span class="city-badge" id="dateLabel">Одеса · ДТЕК</span>
+          <div class="group-title" id="groupTitle">Черга —</div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="gyroBtn" title="3D Гіроскоп">🧭</button>
+          <button class="icon-btn" id="themeBtn" title="Змінити тему">🌓</button>
+        </div>
+      </div>
+
+      <div class="emerg-banner" id="emergBanner">⚠️ Діють екстрені / аварійні відключення</div>
+
+      <!-- Приватный блок 220V (показывается только при ?p=1 или ?p=0) -->
+      <div class="p220-pill" id="p220Pill">
+        <span>⚡ 220V у квартирі:</span>
+        <span class="p220-status" id="p220Text"><span class="dot-live"></span> Є світло</span>
+      </div>
+
+      <!-- Вкладки Сьогодні / Завтра -->
+      <div class="tabs">
+        <button class="tab-btn active" id="tabToday">Сьогодні</button>
+        <button class="tab-btn" id="tabTomorrow">Завтра</button>
+      </div>
+
+      <!-- 3D Сфера -->
+      <div class="dial-wrap" id="dialWrap">
+        <svg class="dial-svg" viewBox="0 0 200 200">
+          <circle class="dial-track" cx="100" cy="100" r="86"></circle>
+          <circle class="dial-progress" id="dialArc" cx="100" cy="100" r="86" stroke-dasharray="540.35" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="dial-center">
+          <div class="state-label" id="stateLabel">ЗІ СВІТЛОМ</div>
+          <div class="timer-val" id="timerVal">--:--:--</div>
+          <div class="timer-sub" id="timerSub">за графіком</div>
+        </div>
+      </div>
+
+      <!-- 24-часовая шкала -->
+      <div class="timeline-box">
+        <div class="timeline-head">
+          <span id="summaryOn">💡 Зі світлом: —</span>
+          <span id="summaryOff">🕯️ Без світла: —</span>
+        </div>
+        <div class="bar-24" id="bar24">
+          <div class="now-pin" id="nowPin"></div>
+        </div>
+        <div class="ticks">
+          <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+        </div>
+      </div>
+
+      <!-- Список интервалов -->
+      <div class="intervals-list" id="intervalsList"></div>
     </div>
-    <p class="state" id="state">…</p>
-    <p class="next" id="next"></p>
-  </section>
-  <section class="glass panel">
-    <div class="bar" id="bar"><div class="now" id="now"></div></div>
-    <div class="ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
-    <ul id="list"></ul>
-  </section>
-</div>
-<p class="foot" id="foot"></p>
-</main>
+  </div>
+
 <script>
-var P=new URLSearchParams(location.search),OFF=[],EMG=P.get("e")==="1";
-(P.get("o")||"").split(",").forEach(function(x){var a=x.split("-"),b=+a[0],c=+a[1];if(a.length===2&&b>=0&&c>b&&c<=1440)OFF.push([b,c])});
-function fmt(m){m=m%1440;var h=Math.floor(m/60),mm=m%60;return (h<10?"0":"")+h+":"+(mm<10?"0":"")+mm}
-function dur(m){var h=Math.floor(m/60),mm=m%60;return (h?h+" год ":"")+(mm?mm+" хв":"")||"0 хв"}
-function build(){
-  var bar=document.getElementById("bar");
-  OFF.forEach(function(s){var d=document.createElement("div");d.className="seg";
-    d.style.left=(s[0]/1440*100)+"%";d.style.width=((s[1]-s[0])/1440*100)+"%";bar.insertBefore(d,document.getElementById("now"))});
-  document.getElementById("date").textContent=new Date().toLocaleDateString("uk-UA",{day:"numeric",month:"long"});
-}
-function tick(){
-  var d=new Date(),n=d.getHours()*60+d.getMinutes(),cur=null,nxt=null;
-  OFF.forEach(function(s){if(n>=s[0]&&n<s[1])cur=s});
-  var state=document.getElementById("state"),next=document.getElementById("next");
-  document.body.className=cur?"off":"on";
-  if(cur){
-    state.textContent="Світла немає";
-    next.textContent="Увімкнуть о "+fmt(cur[1])+" · через "+dur(cur[1]-n);
-  }else{
-    state.textContent="Світло є";
-    OFF.forEach(function(s){if(!nxt&&s[0]>n)nxt=s});
-    next.textContent=nxt?"Вимкнуть о "+fmt(nxt[0])+" · через "+dur(nxt[0]-n):"Сьогодні відключень більше немає";
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    if (tg.colorScheme === "light") document.body.classList.add("light");
+    tg.onEvent("themeChanged", () => {
+      document.body.classList.toggle("light", tg.colorScheme === "light");
+    });
   }
-  document.getElementById("now").style.left="calc("+(n/1440*100)+"% - 3px)";
-  var nf=n+d.getSeconds()/60,start=0,end;
-  if(cur){start=cur[0];end=cur[1]}else{OFF.forEach(function(s){if(s[1]<=n)start=s[1]});end=nxt?nxt[0]:1440}
-  var rem=Math.max(0,end-nf),tot=Math.max(1,end-start),secs=Math.round(rem*60);
-  var hh=Math.floor(secs/3600),mi=Math.floor(secs%3600/60),ss=secs%60;
-  document.getElementById("big").textContent=hh+":"+(mi<10?"0":"")+mi+":"+(ss<10?"0":"")+ss;
-  document.getElementById("cap").textContent=cur?"до увімкнення":(nxt?"до вимкнення":"до кінця доби");
-  var f=rem/tot,pr=document.getElementById("prog");
-  pr.setAttribute("stroke",cur?"url(#gOff)":"url(#gOn)");
-  pr.setAttribute("stroke-dashoffset",(527.79*(1-f)).toFixed(2));
-  document.getElementById("shine").setAttribute("stroke-dashoffset",(490.09*(1-f)).toFixed(2));
-  var ul=document.getElementById("list");ul.innerHTML="";
-  OFF.forEach(function(s){var li=document.createElement("li");
-    if(cur===s)li.className="cur";
-    li.innerHTML="<span>"+fmt(s[0])+" – "+fmt(s[1])+"</span><span>"+dur(s[1]-s[0])+"</span>";ul.appendChild(li)});
-}
-(function(){
-  var t=document.getElementById("tilt");
-  function set(x,y){t.style.transform="rotateX("+(-y*9).toFixed(2)+"deg) rotateY("+(x*11).toFixed(2)+"deg)"}
-  window.addEventListener("pointermove",function(e){set(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5)});
-  window.addEventListener("pointerleave",function(){set(0,0)});
-  window.addEventListener("deviceorientation",function(e){
-    if(e.gamma==null)return;set(Math.max(-1,Math.min(1,e.gamma/45))*.5,Math.max(-1,Math.min(1,(e.beta-45)/45))*.5)});
-})();
-function init(){
-  var g=P.get("g"),d=P.get("d"),t="";
-  document.getElementById("grp").textContent=g||"—";
-  if(!g){t="Відкрийте віджет кнопкою в боті: графік підставляється автоматично."}
-  else{
-    var today=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Kyiv"});
-    t=(d&&d!==today)?"⚠️ Дані застаріли (за "+d+"). Відкрийте віджет знову з нового повідомлення /status.":"Дані з бота ДТЕК Одеса за "+(d||"сьогодні")+". Оновити: кнопка «Оновити дані» в чаті з ботом.";
-    if(EMG)t="🚨 Діють аварійні відключення, погодинний графік тимчасово не працює. "+t;
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    document.body.classList.toggle("light");
+  });
+
+  // Разбор параметров URL
+  const qs = new URLSearchParams(window.location.search);
+  const group = qs.get("g") || "5.1";
+  const dateStr = qs.get("d") || "";
+  const isEmerg = qs.get("e") === "1";
+  const p220 = qs.get("p"); // "1", "0" или null
+
+  function parseIntervals(raw) {
+    if (!raw || raw === "none") return [];
+    return raw.split(",").map(seg => {
+      const [a, b] = seg.split("-").map(Number);
+      return (Number.isFinite(a) && Number.isFinite(b) && b > a) ? [a, b] : null;
+    }).filter(Boolean);
   }
-  document.getElementById("foot").textContent=t;
-  try{if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}}catch(e){}
-}
-function run(){tick();if(EMG){document.getElementById("state").textContent="Аварійні відключення";document.getElementById("next").textContent="Графік тимчасово не діє"}}
-build();init();run();setInterval(run,1000);
+
+  const todayRaw = qs.get("o") || "";
+  const tomorrowRaw = qs.get("t");
+  const todayIvs = parseIntervals(todayRaw);
+  const hasTomorrow = tomorrowRaw !== null && tomorrowRaw !== "none";
+  const tomorrowIvs = hasTomorrow ? parseIntervals(tomorrowRaw) : [];
+
+  document.getElementById("groupTitle").textContent = `Черга ${group}`;
+  if (dateStr) {
+    const parts = dateStr.split("-");
+    if (parts.length === 3) {
+      document.getElementById("dateLabel").textContent = `Одеса · ${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+  }
+  if (isEmerg) document.getElementById("emergBanner").classList.add("visible");
+
+  // Приватный датчик 220V
+  if (p220 === "1" || p220 === "0") {
+    const pill = document.getElementById("p220Pill");
+    const txt = document.getElementById("p220Text");
+    pill.classList.add("visible");
+    if (p220 === "0") {
+      pill.classList.add("off");
+      txt.innerHTML = `<span class="dot-live"></span> Немає 220V`;
+    } else {
+      txt.innerHTML = `<span class="dot-live"></span> Є 220V`;
+    }
+  }
+
+  let activeTab = "today";
+  const tabToday = document.getElementById("tabToday");
+  const tabTomorrow = document.getElementById("tabTomorrow");
+
+  tabToday.addEventListener("click", () => {
+    activeTab = "today";
+    tabToday.classList.add("active");
+    tabTomorrow.classList.remove("active");
+    renderView();
+  });
+
+  tabTomorrow.addEventListener("click", () => {
+    activeTab = "tomorrow";
+    tabTomorrow.classList.add("active");
+    tabToday.classList.remove("active");
+    renderView();
+  });
+
+  function fmtHM(mins) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  }
+
+  function fmtDur(mins) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (h && m) return `${h} год ${m} хв`;
+    if (h) return `${h} год`;
+    return `${m} хв`;
+  }
+
+  function renderView() {
+    const isToday = activeTab === "today";
+    const ivs = isToday ? todayIvs : tomorrowIvs;
+    const bar = document.getElementById("bar24");
+    const list = document.getElementById("intervalsList");
+    const nowPin = document.getElementById("nowPin");
+
+    bar.querySelectorAll(".outage-seg").forEach(el => el.remove());
+
+    if (!isToday && !hasTomorrow) {
+      document.body.classList.remove("state-off");
+      document.getElementById("stateLabel").textContent = "ЗАВТРА";
+      document.getElementById("timerVal").textContent = "Очікується";
+      document.getElementById("timerSub").textContent = "ДТЕК ще не опублікував";
+      document.getElementById("dialArc").style.strokeDashoffset = "0";
+      document.getElementById("summaryOn").textContent = "💡 Зі світлом: —";
+      document.getElementById("summaryOff").textContent = "🕯️ Без світла: —";
+      nowPin.style.display = "none";
+      list.innerHTML = `<div class="empty-box">📅 Графік на завтра ще не опубліковано ДТЕК.<br>Щойно з'явиться — бот надішле сповіщення.</div>`;
+      return;
+    }
+
+    let offMins = 0;
+    ivs.forEach(([a, b]) => {
+      offMins += (b - a);
+      const seg = document.createElement("div");
+      seg.className = "outage-seg";
+      seg.style.left = `${(a / 1440) * 100}%`;
+      seg.style.width = `${((b - a) / 1440) * 100}%`;
+      bar.appendChild(seg);
+    });
+
+    const onMins = 1440 - offMins;
+    document.getElementById("summaryOn").textContent = `💡 Зі світлом: ${fmtDur(onMins)}`;
+    document.getElementById("summaryOff").textContent = `🕯️ Без світла: ${fmtDur(offMins)}`;
+
+    if (ivs.length === 0) {
+      list.innerHTML = `<div class="empty-box">✨ Відключень за графіком не заплановано!</div>`;
+    } else {
+      list.innerHTML = ivs.map(([a, b]) => `
+        <div class="iv-item">
+          <div class="iv-time">🕯️ ${fmtHM(a)} — ${fmtHM(b)}</div>
+          <div class="iv-badge">${fmtDur(b - a)}</div>
+        </div>
+      `).join("");
+    }
+
+    if (!isToday) {
+      document.body.classList.remove("state-off");
+      nowPin.style.display = "none";
+      document.getElementById("stateLabel").textContent = "ПЛАН НА ЗАВТРА";
+      document.getElementById("timerVal").textContent = fmtDur(onMins);
+      document.getElementById("timerSub").textContent = "зі світлом за добу";
+      const circ = 540.35;
+      document.getElementById("dialArc").style.strokeDashoffset = String(circ * (1 - onMins / 1440));
+      return;
+    }
+
+    nowPin.style.display = "block";
+    updateClock();
+  }
+
+  function updateClock() {
+    if (activeTab !== "today") return;
+    const now = new Date();
+    const curSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    const curMin = curSec / 60;
+
+    document.getElementById("nowPin").style.left = `${(curMin / 1440) * 100}%`;
+
+    let inOutage = null;
+    for (const [a, b] of todayIvs) {
+      if (curMin >= a && curMin < b) {
+        inOutage = [a, b];
+        break;
+      }
+    }
+
+    const circ = 540.35;
+    const arc = document.getElementById("dialArc");
+
+    if (inOutage) {
+      document.body.classList.add("state-off");
+      document.getElementById("stateLabel").textContent = "БЕЗ СВІТЛА";
+      const [a, b] = inOutage;
+      const remSec = Math.max(0, b * 60 - curSec);
+      const totalSec = Math.max(1, (b - a) * 60);
+      const hh = Math.floor(remSec / 3600);
+      const mm = Math.floor((remSec % 3600) / 60);
+      const ss = remSec % 60;
+      document.getElementById("timerVal").textContent = `${hh}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+      document.getElementById("timerSub").textContent = `увімкнення о ${fmtHM(b)}`;
+      arc.style.strokeDashoffset = String(circ * (1 - remSec / totalSec));
+    } else {
+      document.body.classList.remove("state-off");
+      document.getElementById("stateLabel").textContent = "ЗІ СВІТЛОМ";
+      let nextStart = null;
+      let prevEnd = 0;
+      for (const [a, b] of todayIvs) {
+        if (a > curMin) {
+          nextStart = a;
+          break;
+        }
+        prevEnd = b;
+      }
+      if (nextStart !== null) {
+        const remSec = Math.max(0, nextStart * 60 - curSec);
+        const totalSec = Math.max(1, (nextStart - prevEnd) * 60);
+        const hh = Math.floor(remSec / 3600);
+        const mm = Math.floor((remSec % 3600) / 60);
+        const ss = remSec % 60;
+        document.getElementById("timerVal").textContent = `${hh}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+        document.getElementById("timerSub").textContent = `відключення о ${fmtHM(nextStart)}`;
+        arc.style.strokeDashoffset = String(circ * (1 - remSec / totalSec));
+      } else {
+        const remSec = Math.max(0, 86400 - curSec);
+        const hh = Math.floor(remSec / 3600);
+        const mm = Math.floor((remSec % 3600) / 60);
+        const ss = remSec % 60;
+        document.getElementById("timerVal").textContent = `${hh}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`;
+        document.getElementById("timerSub").textContent = "до кінця доби без змін";
+        arc.style.strokeDashoffset = String(circ * (1 - remSec / 86400));
+      }
+    }
+  }
+
+  renderView();
+  setInterval(updateClock, 1000);
+
+  // 3D-адаптация в пространстве (гироскоп + курсор/касание)
+  const card = document.getElementById("card");
+  const orb1 = document.getElementById("orb1");
+  const orb2 = document.getElementById("orb2");
+
+  function applyTilt(rx, ry, gx, gy) {
+    card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    card.style.setProperty("--gx", `${gx.toFixed(1)}%`);
+    card.style.setProperty("--gy", `${gy.toFixed(1)}%`);
+    orb1.style.transform = `translate(${-ry * 2.2}px, ${rx * 2.2}px)`;
+    orb2.style.transform = `translate(${ry * 2.2}px, ${-rx * 2.2}px)`;
+  }
+
+  function handleOrientation(e) {
+    if (e.beta === null || e.gamma === null) return;
+    const clampedGamma = Math.max(-25, Math.min(25, e.gamma));
+    const clampedBeta = Math.max(-25, Math.min(25, e.beta - 45));
+    const ry = (clampedGamma / 25) * 8;
+    const rx = -(clampedBeta / 25) * 8;
+    const gx = 50 + (clampedGamma / 25) * 40;
+    const gy = 50 + (clampedBeta / 25) * 40;
+    applyTilt(rx, ry, gx, gy);
+  }
+
+  window.addEventListener("deviceorientation", handleOrientation);
+
+  document.getElementById("gyroBtn").addEventListener("click", async () => {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      try {
+        const res = await DeviceOrientationEvent.requestPermission();
+        if (res === "granted") window.addEventListener("deviceorientation", handleOrientation);
+      } catch (_) {}
+    }
+  });
+
+  document.addEventListener("mousemove", (e) => {
+    const nx = (e.clientX / window.innerWidth) - 0.5;
+    const ny = (e.clientY / window.innerHeight) - 0.5;
+    applyTilt(-ny * 10, nx * 10, (nx + 0.5) * 100, (ny + 0.5) * 100);
+  });
+
+  document.addEventListener("mouseleave", () => applyTilt(0, 0, 50, 20));
 </script>
 </body>
 </html>
