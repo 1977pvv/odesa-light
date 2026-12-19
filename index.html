@@ -1,385 +1,478 @@
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ДТЕК Одеса — Графік відключень</title>
-<script src="https://telegram.org"></script>
-<style>
-  :root {
-    --glass-bg: rgba(15, 22, 38, 0.56);
-    --glass-card: rgba(255, 255, 255, 0.06);
-    --glass-border: rgba(255, 255, 255, 0.16);
-    --glass-highlight: rgba(255, 255, 255, 0.28);
-    --text-main: #f8fafc;
-    --text-sub: #94a3b8;
-    --ring-track: rgba(255, 255, 255, 0.10);
-    --ring-bezel: rgba(255, 255, 255, 0.14);
-    --ring-core: rgba(12, 18, 32, 0.72);
-    --shadow-main: 0 28px 60px rgba(0, 0, 0, 0.55);
-    --digit-shadow: 0 4px 18px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.22);
-    --accent-green: #10b981;
-    --accent-red: #f43f5e;
-    --accent-amber: #f59e0b;
-    --gx: 50%;
-    --gy: 20%;
-    --rx: 0deg;
-    --ry: 0deg;
-    --px: 0px;
-    --py: 0px;
-  }
+position: relative;
+width: 184px;
+height: 184px;
+border-radius: 50%;
+background: var(--ring-core);
+border: 1.5px solid var(--ring-bezel);
+box-shadow:
+inset 0 4px 12px rgba(0, 0, 0, 0.25),
+0 6px 18px rgba(0, 0, 0, 0.18);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+text-align: center;
+padding: 12px;
+}
+.status-tag {
+font-size: 12px;
+font-weight: 800;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(--accent-green);
+}
+.status-tag.is-off {
+color: var(--accent-red);
+}
+.timer-digits {
+font-size: 38px;
+font-weight: 900;
+line-height: 1.1;
+letter-spacing: -0.02em;
+font-variant-numeric: tabular-nums;
+margin: 5px 0;
+text-shadow: var(--digit-shadow);
+}
+.timer-sub {
+font-size: 12.5px;
+font-weight: 600;
+color: var(--text-sub);
+}
+/* 24-годинна шкала */
+.timeline-card {
+position: relative;
+z-index: 2;
+padding: 12px 14px;
+border-radius: 20px;
+background: var(--glass-card);
+border: 1px solid var(--glass-border);
+box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+.stats-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+font-size: 12.5px;
+font-weight: 700;
+margin-bottom: 9px;
+gap: 6px;
+}
+.bar-track {
+position: relative;
+height: 11px;
+border-radius: 999px;
+background: rgba(16, 185, 129, 0.78);
+box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+overflow: visible;
+}
+.bar-seg-off {
+position: absolute;
+top: 0;
+bottom: 0;
+background: linear-gradient(90deg, #f43f5e, #fb7185);
+border-radius: 999px;
+box-shadow: 0 0 8px rgba(244, 63, 94, 0.45);
+}
+.now-marker {
+position: absolute;
+top: -4px;
+bottom: -4px;
+width: 3px;
+border-radius: 3px;
+background: #ffffff;
+box-shadow: 0 0 8px #ffffff, 0 0 3px #000000;
+transform: translateX(-50%);
+}
+.ticks {
+display: flex;
+justify-content: space-between;
+font-size: 11px;
+font-weight: 600;
+color: var(--text-sub);
+margin-top: 7px;
+}
+/* Список інтервалів */
+.intervals-list {
+position: relative;
+z-index: 2;
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+.iv-item {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 11px 14px;
+border-radius: 16px;
+background: var(--glass-card);
+border: 1px solid var(--glass-border);
+box-shadow: inset 0 1px 0 var(--glass-highlight);
+font-size: 14.5px;
+font-weight: 800;
+}
+.iv-badge {
+padding: 4px 10px;
+border-radius: 10px;
+font-size: 12px;
+font-weight: 800;
+color: #fb7185;
+background: rgba(244, 63, 94, 0.16);
+border: 1px solid rgba(244, 63, 94, 0.3);
+}
+.empty-note {
+text-align: center;
+padding: 14px;
+border-radius: 16px;
+background: var(--glass-card);
+border: 1px solid var(--glass-border);
+font-size: 13.5px;
+font-weight: 700;
+color: var(--text-sub);
+}
 
-  [data-theme="light"] {
-    --glass-bg: rgba(255, 255, 255, 0.58);
-    --glass-card: rgba(255, 255, 255, 0.52);
-    --glass-border: rgba(255, 255, 255, 0.85);
-    --glass-highlight: rgba(255, 255, 255, 0.95);
-    --text-main: #0f172a;
-    --text-sub: #475569;
-    --ring-track: rgba(15, 23, 42, 0.09);
-    --ring-bezel: rgba(255, 255, 255, 0.88);
-    --ring-core: rgba(255, 255, 255, 0.78);
-    --shadow-main: 0 24px 50px rgba(15, 23, 42, 0.16);
-    --digit-shadow: 0 3px 12px rgba(15, 23, 42, 0.16), 0 1px 0 rgba(255, 255, 255, 0.9);
-  }
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
+ОДЕСА • --.--.----
+Черга 5.1
 
-  html, body {
-    width: 100%;
-    min-height: 100dvh;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    color: var(--text-main);
-    overflow-x: hidden;
-    display: flex;
-    align-items: stretch;
-    justify-content: center;
-    padding: 10px 12px;
-    transition: color 0.35s ease;
-  }
 
-  /* Живий небосвод від заходу до світанку */
-  .sky-bg {
-    position: fixed;
-    inset: -30px;
-    z-index: -2;
-    transition: background 1.2s ease;
-    background: radial-gradient(circle at 50% 18%, #1e3a8a 0%, #0f172a 55%, #050811 100%);
-  }
+🧭
+🌗 Авто
 
-  .sky-dawn {
-    background: linear-gradient(175deg, #1e3a5f 0%, #6d597a 36%, #e56b6f 70%, #f4a261 100%);
-  }
-  .sky-day {
-    background: linear-gradient(175deg, #0284c7 0%, #38bdf8 48%, #bae6fd 100%);
-  }
-  .sky-sunset {
-    background: linear-gradient(175deg, #1e1b4b 0%, #581c87 38%, #be185d 72%, #f97316 100%);
-  }
-  .sky-night {
-    background: radial-gradient(circle at 75% 16%, #1e293b 0%, #090d16 55%, #03050a 100%);
-  }
+⚡ 220V у квартирі:
+ Є 220V
+Сьогодні
+Завтра
 
-  /* Небесне світило (Сонце або Місяць) з паралаксом */
-  .celestial-layer {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    overflow: hidden;
-  }
+ЗІ СВІТЛОМ
+--:--:--
+розрахунок...
 
-  .celestial-body {
-    position: absolute;
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
-    transform: translate3d(var(--px), var(--py), 0);
-    transition: transform 0.14s ease-out, opacity 0.6s ease;
-  }
 
-  .celestial-sun {
-    top: 6%;
-    right: 12%;
-    background: radial-gradient(circle, #fffbeb 15%, #fde047 52%, rgba(251, 191, 36, 0) 75%);
-    box-shadow: 0 0 65px 22px rgba(253, 224, 71, 0.45);
-  }
+💡 Зі світлом: --
+🕯️ Без світла: --
 
-  .celestial-sunset-sun {
-    bottom: 14%;
-    left: 14%;
-    width: 130px;
-    height: 130px;
-    background: radial-gradient(circle, #fef08a 10%, #fb923c 48%, rgba(244, 63, 94, 0) 76%);
-    box-shadow: 0 0 75px 26px rgba(249, 115, 22, 0.48);
-  }
 
-  .celestial-moon {
-    top: 7%;
-    right: 14%;
-    width: 78px;
-    height: 78px;
-    background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e2e8f0 55%, #94a3b8 100%);
-    box-shadow: 0 0 42px 12px rgba(226, 232, 240, 0.32), inset -12px -8px 18px rgba(15, 23, 42, 0.35);
-  }
 
-  .stars {
-    position: absolute;
-    inset: 0;
-    background-image:
-      radial-gradient(1.5px 1.5px at 15% 18%, rgba(255,255,255,0.85) 50%, transparent 100%),
-      radial-gradient(1px 1px at 32% 10%, rgba(255,255,255,0.65) 50%, transparent 100%),
-      radial-gradient(1.8px 1.8px at 54% 22%, rgba(255,255,255,0.9) 50%, transparent 100%),
-      radial-gradient(1.2px 1.2px at 78% 12%, rgba(255,255,255,0.7) 50%, transparent 100%),
-      radial-gradient(1.4px 1.4px at 86% 32%, rgba(255,255,255,0.75) 50%, transparent 100%),
-      radial-gradient(1px 1px at 22% 38%, rgba(255,255,255,0.6) 50%, transparent 100%);
-    opacity: 0;
-    transition: opacity 0.8s ease;
-  }
 
-  /* 3D Liquid Glass контейнер */
-  .stage {
-    width: 100%;
-    max-width: 440px;
-    min-height: calc(100dvh - 20px);
-    display: flex;
-    perspective: 1100px;
-  }
 
-  .glass-panel {
-    position: relative;
-    width: 100%;
-    min-height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 18px 16px;
-    border-radius: 30px;
-    background: var(--glass-bg);
-    backdrop-filter: blur(26px) saturate(165%);
-    -webkit-backdrop-filter: blur(26px) saturate(165%);
-    border: 1.5px solid var(--glass-border);
-    box-shadow:
-      var(--shadow-main),
-      inset 0 1.5px 1px var(--glass-highlight),
-      inset 0 -1.5px 2px rgba(0, 0, 0, 0.18);
-    transform-style: preserve-3d;
-    transform: rotateX(var(--rx)) rotateY(var(--ry));
-    transition: transform 0.14s ease-out, background 0.35s ease, border-color 0.35s ease;
-    overflow: hidden;
-  }
+00:0006:0012:0018:0024:00
 
-  /* Динамічний відблиск рідкого скла */
-  .glass-panel::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(
-      340px circle at var(--gx) var(--gy),
-      rgba(255, 255, 255, 0.22),
-      rgba(255, 255, 255, 0.04) 45%,
-      transparent 75%
-    );
-    mix-blend-mode: screen;
-    z-index: 1;
-  }
-
-  .header {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .city-date {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-sub);
-  }
-
-  .group-title {
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    margin-top: 2px;
-  }
-
-  .controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .icon-btn {
-    height: 38px;
-    padding: 0 11px;
-    border-radius: 14px;
-    border: 1px solid var(--glass-border);
-    background: var(--glass-card);
-    color: var(--text-main);
-    font-size: 13px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    cursor: pointer;
-    box-shadow: inset 0 1px 0 var(--glass-highlight);
-    transition: transform 0.15s ease, border-color 0.25s ease, background 0.25s ease;
-  }
-
-  .icon-btn:active {
-    transform: scale(0.94);
-  }
-
-  .icon-btn.gyro-active {
-    border-color: rgba(16, 185, 129, 0.75);
-    box-shadow: 0 0 14px rgba(16, 185, 129, 0.32), inset 0 1px 0 var(--glass-highlight);
-  }
-
-  /* Капсула приватного датчика 220V */
-  .power-pill {
-    position: relative;
-    z-index: 2;
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    border-radius: 18px;
-    background: var(--glass-card);
-    border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 var(--glass-highlight);
-    font-size: 13.5px;
-    font-weight: 700;
-  }
-
-  .power-pill.visible {
-    display: flex;
-  }
-
-  .power-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-weight: 800;
-  }
-
-  .dot-live {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--accent-green);
-    box-shadow: 0 0 10px var(--accent-green);
-  }
-
-  .dot-off {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--accent-red);
-    box-shadow: 0 0 10px var(--accent-red);
-  }
-
-  /* Перемикач Сьогодні / Завтра */
-  .tabs {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-    padding: 4px;
-    border-radius: 18px;
-    background: var(--glass-card);
-    border: 1px solid var(--glass-border);
-  }
-
-  .tab-btn {
-    padding: 9px 10px;
-    border: none;
-    border-radius: 14px;
-    background: transparent;
-    color: var(--text-sub);
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.22s ease;
-  }
-
-  .tab-btn.active {
-    background: rgba(255, 255, 255, 0.16);
-    color: var(--text-main);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14), inset 0 1px 0 var(--glass-highlight);
-  }
-
-  [data-theme="light"] .tab-btn.active {
-    background: rgba(255, 255, 255, 0.92);
-  }
-
-  /* Збільшений об'ємний 3D-циферблат */
-  .dial-wrap {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 0;
-    transform: translateZ(18px);
-  }
-
-  .dial-box {
-    position: relative;
-    width: 248px;
-    height: 248px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: radial-gradient(circle at 30% 25%, var(--glass-highlight), var(--glass-card) 68%);
-    border: 2px solid var(--ring-bezel);
-    box-shadow:
-      0 22px 44px rgba(0, 0, 0, 0.28),
-      inset 0 2px 3px var(--glass-highlight),
-      inset 0 -8px 18px rgba(0, 0, 0, 0.22);
-  }
-
-  .dial-svg {
-    position: absolute;
-    inset: 8px;
-    width: calc(100% - 16px);
-    height: calc(100% - 16px);
-    transform: rotate(-90deg);
-    overflow: visible;
-  }
-
-  .ring-bg {
-    fill: none;
-    stroke: var(--ring-track);
-    stroke-width: 14;
-  }
-
-  .ring-fg {
-    fill: none;
-    stroke: var(--accent-green);
-    stroke-width: 14;
-    stroke-linecap: round;
-    transition: stroke-dashoffset 0.6s ease, stroke 0.35s ease;
-    filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.55));
-  }
-
-  .ring-fg.is-off {
-    stroke: var(--accent-red);
-    filter: drop-shadow(0 0 10px rgba(244, 63, 94, 0.55));
-  }
-
-  .dial-core {
+(function() {
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+try { tg.ready(); tg.expand(); } catch (e) {}
+}
+const qs = new URLSearchParams(window.location.search);
+const group = qs.get("g") || "5.1";
+const dateStr = qs.get("d") || "";
+const isEmergency = qs.get("e") === "1";
+const p220 = qs.get("p");
+function parseIntervals(raw) {
+if (!raw || raw === "none") return [];
+return raw.split(",").map(part => {
+const [a, b] = part.split("-").map(Number);
+if (isNaN(a) || isNaN(b)) return null;
+return [a, b];
+}).filter(Boolean).sort((x, y) => x[0] - y[0]);
+}
+const todayIvs = parseIntervals(qs.get("o"));
+const hasTomorrow = qs.get("t") !== null && qs.get("t") !== "none";
+const tomorrowIvs = parseIntervals(qs.get("t"));
+let activeTab = "today";
+// Заголовок та приватний індикатор 220V
+document.getElementById("groupTitle").textContent = "Черга " + group;
+if (p220 === "1" || p220 === "0") {
+const pill = document.getElementById("powerPill");
+const badge = document.getElementById("powerBadge");
+pill.classList.add("visible");
+if (p220 === "1") {
+badge.innerHTML = ' Є 220V';
+} else {
+badge.innerHTML = ' Немає 220V';
+}
+}
+// Трьохрежимна тема: auto -> light -> dark
+const themeModes = ["auto", "light", "dark"];
+let themeMode = localStorage.getItem("dtek_theme_mode") || "auto";
+if (!themeModes.includes(themeMode)) themeMode = "auto";
+function applyTheme() {
+const btn = document.getElementById("themeBtn");
+let effective = themeMode;
+if (themeMode === "auto") {
+btn.textContent = "🌗 Авто";
+if (tg && tg.colorScheme) {
+effective = tg.colorScheme === "light" ? "light" : "dark";
+} else {
+const h = new Date().getHours();
+effective = (h >= 7 && h < 19) ? "light" : "dark";
+}
+} else if (themeMode === "light") {
+btn.textContent = "☀️ Світла";
+} else {
+btn.textContent = "🌙 Темна";
+}
+document.documentElement.setAttribute("data-theme", effective);
+}
+document.getElementById("themeBtn").addEventListener("click", () => {
+themeMode = themeModes[(themeModes.indexOf(themeMode) + 1) % themeModes.length];
+localStorage.setItem("dtek_theme_mode", themeMode);
+applyTheme();
+});
+if (tg) tg.onEvent("themeChanged", applyTheme);
+applyTheme();
+// Живий небосвод від заходу до світанку
+function updateSky() {
+const now = new Date();
+const m = now.getHours() * 60 + now.getMinutes();
+const sky = document.getElementById("skyBg");
+const body = document.getElementById("celestialBody");
+const stars = document.getElementById("starsLayer");
+sky.className = "sky-bg";
+body.className = "celestial-body";
+stars.style.opacity = "0";
+if (m >= 330 && m < 510) {
+sky.classList.add("sky-dawn");
+body.classList.add("celestial-sunset-sun");
+} else if (m >= 510 && m < 1020) {
+sky.classList.add("sky-day");
+body.classList.add("celestial-sun");
+} else if (m >= 1020 && m < 1200) {
+sky.classList.add("sky-sunset");
+body.classList.add("celestial-sunset-sun");
+stars.style.opacity = "0.35";
+} else {
+sky.classList.add("sky-night");
+body.classList.add("celestial-moon");
+stars.style.opacity = "0.95";
+}
+}
+updateSky();
+// Форматування часу
+function fmtMin(m) {
+const hh = String(Math.floor(m / 60)).padStart(2, "0");
+const mm = String(m % 60).padStart(2, "0");
+return hh + ":" + mm;
+}
+function fmtDur(mins) {
+const h = Math.floor(mins / 60);
+const m = mins % 60;
+if (h && m) return h + " год " + m + " хв";
+if (h) return h + " год";
+return m + " хв";
+}
+function fmtDateDisplay(iso, addDays) {
+let base = iso ? new Date(iso + "T12:00:00") : new Date();
+if (isNaN(base.getTime())) base = new Date();
+base.setDate(base.getDate() + addDays);
+const dd = String(base.getDate()).padStart(2, "0");
+const mm = String(base.getMonth() + 1).padStart(2, "0");
+return dd + "." + mm + "." + base.getFullYear();
+}
+const CIRC = 2 * Math.PI * 96; // 603.19
+function render() {
+const isToday = activeTab === "today";
+const ivs = isToday ? todayIvs : tomorrowIvs;
+document.getElementById("dateLabel").textContent = "ОДЕСА • " + fmtDateDisplay(dateStr, isToday ? 0 : 1);
+// Шкала 24 години
+const track = document.getElementById("barTrack");
+track.querySelectorAll(".bar-seg-off").forEach(el => el.remove());
+let offTotal = 0;
+ivs.forEach(([a, b]) => {
+offTotal += Math.max(0, b - a);
+const seg = document.createElement("div");
+seg.className = "bar-seg-off";
+seg.style.left = ((a / 1440) * 100).toFixed(2) + "%";
+seg.style.width = (((b - a) / 1440) * 100).toFixed(2) + "%";
+track.appendChild(seg);
+});
+const onTotal = Math.max(0, 1440 - offTotal);
+document.getElementById("onStat").textContent = "💡 Зі світлом: " + fmtDur(onTotal);
+document.getElementById("offStat").textContent = "🕯️ Без світла: " + fmtDur(offTotal);
+// Список інтервалів
+const list = document.getElementById("intervalsList");
+list.innerHTML = "";
+if (!isToday && !hasTomorrow) {
+list.innerHTML = '📅 Графік на завтра ще не опубліковано ДТЕК';
+} else if (ivs.length === 0) {
+list.innerHTML = '✨ Відключень не заплановано';
+} else {
+ivs.forEach(([a, b]) => {
+const row = document.createElement("div");
+row.className = "iv-item";
+row.innerHTML = '🕯️ ' + fmtMin(a) + ' — ' + fmtMin(b) + '' + fmtDur(b - a) + '';
+list.appendChild(row);
+});
+}
+// Циферблат і таймер
+const ring = document.getElementById("ringFg");
+const tag = document.getElementById("statusTag");
+const digits = document.getElementById("timerDigits");
+const sub = document.getElementById("timerSub");
+const marker = document.getElementById("nowMarker");
+if (!isToday) {
+marker.style.display = "none";
+ring.classList.remove("is-off");
+ring.style.strokeDashoffset = "0";
+tag.classList.remove("is-off");
+tag.textContent = hasTomorrow ? "ПЛАН НА ЗАВТРА" : "ОЧІКУВАННЯ";
+digits.textContent = hasTomorrow ? fmtDur(onTotal).replace(" год ", "г ").replace(" год", "г").replace(" хв", "хв") : "--:--";
+sub.textContent = hasTomorrow ? ("без світла: " + fmtDur(offTotal)) : "дані оновлюються";
+return;
+}
+const now = new Date();
+const curSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+const curMin = curSec / 60;
+marker.style.display = "block";
+marker.style.left = ((curMin / 1440) * 100).toFixed(2) + "%";
+if (isEmergency) {
+ring.classList.add("is-off");
+ring.style.strokeDashoffset = "0";
+tag.classList.add("is-off");
+tag.textContent = "ЕКСТРЕНІ ВІДКЛЮЧЕННЯ";
+digits.textContent = fmtMin(Math.floor(curMin));
+sub.textContent = "графіки тимчасово не діють";
+return;
+}
+let activeIv = null;
+for (const iv of ivs) {
+if (curMin >= iv[0] && curMin < iv[1]) {
+activeIv = iv;
+break;
+}
+}
+if (activeIv) {
+// Зараз відключення
+const startSec = activeIv[0] * 60;
+const endSec = activeIv[1] * 60;
+const rem = Math.max(0, endSec - curSec);
+const ratio = Math.min(1, Math.max(0, rem / Math.max(1, endSec - startSec)));
+ring.classList.add("is-off");
+ring.style.strokeDashoffset = (CIRC * (1 - ratio)).toFixed(2);
+tag.classList.add("is-off");
+tag.textContent = "БЕЗ СВІТЛА";
+digits.textContent = formatHMS(rem);
+sub.textContent = "включення о " + fmtMin(activeIv[1]);
+} else {
+// Зараз зі світлом
+let nextStart = null;
+let prevEnd = 0;
+for (const iv of ivs) {
+if (iv[0] > curMin) {
+nextStart = iv[0];
+break;
+}
+prevEnd = iv[1];
+}
+ring.classList.remove("is-off");
+tag.classList.remove("is-off");
+tag.textContent = "ЗІ СВІТЛОМ";
+if (nextStart !== null) {
+const startSec = prevEnd * 60;
+const targetSec = nextStart * 60;
+const rem = Math.max(0, targetSec - curSec);
+const ratio = Math.min(1, Math.max(0, rem / Math.max(1, targetSec - startSec)));
+ring.style.strokeDashoffset = (CIRC * (1 - ratio)).toFixed(2);
+digits.textContent = formatHMS(rem);
+sub.textContent = "відключення о " + fmtMin(nextStart);
+} else {
+const rem = Math.max(0, 86400 - curSec);
+ring.style.strokeDashoffset = "0";
+digits.textContent = formatHMS(rem);
+sub.textContent = "до кінця доби без відключень";
+}
+}
+}
+function formatHMS(sec) {
+const h = Math.floor(sec / 3600);
+const m = Math.floor((sec % 3600) / 60);
+const s = Math.floor(sec % 60);
+return h + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+document.getElementById("tabToday").addEventListener("click", () => {
+activeTab = "today";
+document.getElementById("tabToday").classList.add("active");
+document.getElementById("tabTomorrow").classList.remove("active");
+render();
+});
+document.getElementById("tabTomorrow").addEventListener("click", () => {
+activeTab = "tomorrow";
+document.getElementById("tabTomorrow").classList.add("active");
+document.getElementById("tabToday").classList.remove("active");
+render();
+});
+render();
+setInterval(render, 1000);
+setInterval(updateSky, 60000);
+// 3D-нахил і параллакс (Акселерометр Android + Гіроскоп + Миша/Дотик)
+const root = document.documentElement;
+const gyroBtn = document.getElementById("gyroBtn");
+let targetX = 0, targetY = 0, curX = 0, curY = 0;
+let sensorWorking = false;
+function markSensorActive() {
+if (!sensorWorking) {
+sensorWorking = true;
+gyroBtn.classList.add("gyro-active");
+}
+}
+function clamp(v, min, max) {
+return Math.max(min, Math.min(max, v));
+}
+function animLoop() {
+curX += (targetX - curX) * 0.14;
+curY += (targetY - curY) * 0.14;
+root.style.setProperty("--ry", (curX * 12).toFixed(2) + "deg");
+root.style.setProperty("--rx", (-curY * 12).toFixed(2) + "deg");
+root.style.setProperty("--gx", (50 + curX * 42).toFixed(1) + "%");
+root.style.setProperty("--gy", (30 + curY * 42).toFixed(1) + "%");
+root.style.setProperty("--px", (-curX * 26).toFixed(1) + "px");
+root.style.setProperty("--py", (-curY * 26).toFixed(1) + "px");
+requestAnimationFrame(animLoop);
+}
+requestAnimationFrame(animLoop);
+// 1. Акселерометр (працює в Android Telegram WebView без обмежень)
+window.addEventListener("devicemotion", (e) => {
+const acc = e.accelerationIncludingGravity;
+if (!acc || (acc.x === null && acc.y === null)) return;
+markSensorActive();
+const nx = clamp(-(acc.x || 0) / 6.5, -1, 1);
+const ny = clamp(((acc.y || 0) - 4.5) / 6.5, -1, 1);
+targetX = nx;
+targetY = ny;
+}, true);
+// 2. Гіроскоп (для iOS та браузерів з orientation)
+function handleOrientation(e) {
+if (e.gamma === null && e.beta === null) return;
+markSensorActive();
+targetX = clamp((e.gamma || 0) / 30, -1, 1);
+targetY = clamp(((e.beta || 45) - 45) / 30, -1, 1);
+}
+window.addEventListener("deviceorientation", handleOrientation, true);
+window.addEventListener("deviceorientationabsolute", handleOrientation, true);
+// Кнопка запиту дозволу для iOS Safari / Telegram
+gyroBtn.addEventListener("click", async () => {
+if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+try {
+const res = await DeviceMotionEvent.requestPermission();
+if (res === "granted") markSensorActive();
+} catch (err) {}
+}
+if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+try {
+const res = await DeviceOrientationEvent.requestPermission();
+if (res === "granted") markSensorActive();
+} catch (err) {}
+}
+});
+// 3. Миша та дотик пальцем (ПК і миттєвий відгук)
+window.addEventListener("mousemove", (e) => {
+targetX = ((e.clientX / window.innerWidth) - 0.5) * 2;
+targetY = ((e.clientY / window.innerHeight) - 0.5) * 2;
+}, { passive: true });
+window.addEventListener("touchmove", (e) => {
+if (!e.touches || !e.touches[0]) return;
+const t = e.touches[0];
+targetX = ((t.clientX / window.innerWidth) - 0.5) * 2;
+targetY = ((t.clientY / window.innerHeight) - 0.5) * 2;
+}, { passive: true });
+})();
