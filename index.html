@@ -400,7 +400,7 @@
   }
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
-  function animLoop() {
+    function animLoop() {
     curX += (targetX - curX) * 0.14;
     curY += (targetY - curY) * 0.14;
     root.style.setProperty("--ry", (curX * 12).toFixed(2) + "deg");
@@ -408,3 +408,49 @@
     root.style.setProperty("--gx", (50 + curX * 42).toFixed(1) + "%");
     root.style.setProperty("--gy", (30 + curY * 42).toFixed(1) + "%");
     root.style.setProperty("--px", (-curX * 26).toFixed(1) + "px");
+    root.style.setProperty("--py", (-curY * 26).toFixed(1) + "px");
+    requestAnimationFrame(animLoop);
+  }
+  requestAnimationFrame(animLoop);
+
+  window.addEventListener("devicemotion", (e) => {
+    const acc = e.accelerationIncludingGravity;
+    if (!acc || (acc.x === null && acc.y === null)) return;
+    markSensorActive();
+    targetX = clamp(-(acc.x || 0) / 6.5, -1, 1);
+    targetY = clamp(((acc.y || 0) - 4.5) / 6.5, -1, 1);
+  }, true);
+
+  function handleOrientation(e) {
+    if (e.gamma === null && e.beta === null) return;
+    markSensorActive();
+    targetX = clamp((e.gamma || 0) / 30, -1, 1);
+    targetY = clamp(((e.beta || 45) - 45) / 30, -1, 1);
+  }
+  window.addEventListener("deviceorientation", handleOrientation, true);
+  window.addEventListener("deviceorientationabsolute", handleOrientation, true);
+
+  gyroBtn.addEventListener("click", async () => {
+    if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+      try { if ((await DeviceMotionEvent.requestPermission()) === "granted") markSensorActive(); } catch (err) {}
+    }
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      try { if ((await DeviceOrientationEvent.requestPermission()) === "granted") markSensorActive(); } catch (err) {}
+    }
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    targetX = ((e.clientX / window.innerWidth) - 0.5) * 2;
+    targetY = ((e.clientY / window.innerHeight) - 0.5) * 2;
+  }, { passive: true });
+
+  window.addEventListener("touchmove", (e) => {
+    if (!e.touches || !e.touches[0]) return;
+    const t = e.touches[0];
+    targetX = ((t.clientX / window.innerWidth) - 0.5) * 2;
+    targetY = ((t.clientY / window.innerHeight) - 0.5) * 2;
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
