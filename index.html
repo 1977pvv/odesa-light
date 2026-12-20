@@ -164,10 +164,10 @@
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
   const qs = new URLSearchParams(window.location.search);
-  const group = qs.get("g") || "5.1";
-  const dateStr = qs.get("d") || "";
-  const isEmergency = qs.get("e") === "1";
-  const p220 = qs.get("p");
+  let group = qs.get("g") || "5.1";
+  let dateStr = qs.get("d") || "";
+  let isEmergency = qs.get("e") === "1";
+  let p220 = qs.get("p");
 
   function parseIntervals(raw) {
     if (!raw || raw === "none") return [];
@@ -177,19 +177,63 @@
     }).filter(Boolean).sort((x, y) => x[0] - y[0]);
   }
 
-  const todayIvs = parseIntervals(qs.get("o"));
-  const hasTomorrow = qs.get("t") !== null && qs.get("t") !== "none";
-  const tomorrowIvs = parseIntervals(qs.get("t"));
+  let todayIvs = parseIntervals(qs.get("o"));
+  let hasTomorrow = qs.get("t") !== null && qs.get("t") !== "none";
+  let tomorrowIvs = parseIntervals(qs.get("t"));
   let activeTab = "today";
 
   document.getElementById("groupTitle").textContent = "Черга " + group;
-  if (p220 === "1" || p220 === "0") {
-    const pill = document.getElementById("powerPill");
-    const badge = document.getElementById("powerBadge");
-    pill.classList.add("visible");
-    badge.innerHTML = p220 === "1"
-      ? '<span class="dot-live"></span> Є 220V'
-      : '<span class="dot-off"></span> Немає 220V';
+  function updatePowerBadge(val) {
+    if (val === "1" || val === "0") {
+      p220 = val;
+      const pill = document.getElementById("powerPill");
+      const badge = document.getElementById("powerBadge");
+      pill.classList.add("visible");
+      badge.innerHTML = p220 === "1"
+        ? '<span class="dot-live"></span> Є 220V'
+        : '<span class="dot-off"></span> Немає 220V';
+    }
+  }
+  updatePowerBadge(p220);
+
+  function applyStateData(st) {
+    if (!st || typeof st !== "object") return;
+    if (st.g) {
+      group = String(st.g);
+      document.getElementById("groupTitle").textContent = "Черга " + group;
+    }
+    if (st.d !== undefined) dateStr = String(st.d || "");
+    if (st.e !== undefined) isEmergency = String(st.e) === "1";
+    if (st.o !== undefined) todayIvs = parseIntervals(st.o);
+    if (st.t !== undefined) {
+      hasTomorrow = st.t !== null && st.t !== "none";
+      tomorrowIvs = parseIntervals(st.t);
+    }
+    if (st.p !== undefined) updatePowerBadge(String(st.p));
+    if (typeof render === "function") render();
+  }
+
+  if (!qs.has("g") && !qs.has("o")) {
+    try {
+      const cached = JSON.parse(localStorage.getItem("dtek_last_state") || "null");
+      if (cached) applyStateData(cached);
+    } catch (err) {}
+    fetch("state.json?ts=" + Date.now(), { cache: "no-store" })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data) {
+          try { localStorage.setItem("dtek_last_state", JSON.stringify(data)); } catch (err) {}
+          applyStateData(data);
+        }
+      })
+      .catch(() => {});
+  } else {
+    try {
+      localStorage.setItem("dtek_last_state", JSON.stringify({
+        g: group, d: dateStr, o: qs.get("o") || "", t: qs.get("t") ?? "none",
+        e: isEmergency ? "1" : "0", p: p220 || ""
+      }));
+    } catch (err) {}
   }
 
   const themeModes = ["auto", "light", "dark"];
@@ -230,10 +274,7 @@
     const eqTime = 9.87 * Math.sin(2 * (2 * Math.PI / 365) * (dayOfYear - 81)) - 7.53 * Math.cos((2 * Math.PI / 365) * (dayOfYear - 81)) - 1.5 * Math.sin((2 * Math.PI / 365) * (dayOfYear - 81));
     const tzHours = -date.getTimezoneOffset() / 60;
     const solarNoonMin = 720 - 4 * 30.7233 - eqTime + tzHours * 60;
-    return {
-      sunrise: solarNoonMin - H * 4,
-      sunset: solarNoonMin + H * 4
-    };
+    return { sunrise: solarNoonMin - H * 4, sunset: solarNoonMin + H * 4 };
   }
 
   function updateSky() {
@@ -246,17 +287,13 @@
 
     sky.className = "sky-bg";
     body.className = "celestial-body";
-    body.style.left = "";
-    body.style.right = "";
-    body.style.top = "";
-    body.style.bottom = "";
+    body.style.left = ""; body.style.right = ""; body.style.top = ""; body.style.bottom = "";
     stars.style.opacity = "0";
 
     if (m >= sunrise - 40 && m < sunrise + 40) {
       sky.classList.add("sky-dawn");
       body.classList.add("celestial-sunset-sun");
-      body.style.left = "14%";
-      body.style.bottom = "14%";
+      body.style.left = "14%"; body.style.bottom = "14%";
     } else if (m >= sunrise + 40 && m < sunset - 40) {
       sky.classList.add("sky-day");
       body.classList.add("celestial-sun");
@@ -266,8 +303,7 @@
     } else if (m >= sunset - 40 && m < sunset + 45) {
       sky.classList.add("sky-sunset");
       body.classList.add("celestial-sunset-sun");
-      body.style.right = "14%";
-      body.style.bottom = "14%";
+      body.style.right = "14%"; body.style.bottom = "14%";
       stars.style.opacity = "0.4";
     } else {
       sky.classList.add("sky-night");
