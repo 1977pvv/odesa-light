@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ДТЕК Одеса — Графік відключень</title>
-<script src="https://telegram.org"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
     --glass-bg: rgba(15, 22, 38, 0.56);
@@ -69,8 +69,11 @@
   .icon-btn { height: 38px; padding: 0 11px; border-radius: 14px; border: 1px solid var(--glass-border); background: var(--glass-card); color: var(--text-main); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; box-shadow: inset 0 1px 0 var(--glass-highlight); transition: transform 0.15s ease, border-color 0.25s ease, background 0.25s ease; }
   .icon-btn:active { transform: scale(0.94); }
   .icon-btn.gyro-active { border-color: rgba(16, 185, 129, 0.75); box-shadow: 0 0 14px rgba(16, 185, 129, 0.32), inset 0 1px 0 var(--glass-highlight); }
-  .power-pill { position: relative; z-index: 2; display: none; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 18px; background: var(--glass-card); border: 1px solid var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-highlight); font-size: 13.5px; font-weight: 700; }
+  .power-pill { position: relative; z-index: 2; display: none; flex-direction: column; gap: 4px; padding: 10px 14px; border-radius: 18px; background: var(--glass-card); border: 1px solid var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-highlight); font-size: 13.5px; font-weight: 700; }
   .power-pill.visible { display: flex; }
+  .power-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .power-since { font-size: 11.5px; font-weight: 600; color: var(--text-sub); display: none; }
+  .power-since.visible { display: block; }
   .power-badge { display: inline-flex; align-items: center; gap: 7px; font-weight: 800; }
   .dot-live { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); }
   .dot-off { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-red); box-shadow: 0 0 10px var(--accent-red); }
@@ -121,8 +124,11 @@
         </div>
       </div>
       <div id="powerPill" class="power-pill" style="margin-top: 10px;">
-        <span>⚡ 220V у квартирі:</span>
-        <span id="powerBadge" class="power-badge"><span class="dot-live"></span> Є 220V</span>
+        <div class="power-top">
+          <span>⚡ 220V у квартирі:</span>
+          <span id="powerBadge" class="power-badge"><span class="dot-live"></span> Є 220V</span>
+        </div>
+        <div id="powerSince" class="power-since"></div>
       </div>
       <div class="tabs" style="margin-top: 10px;">
         <button id="tabToday" class="tab-btn active" type="button">Сьогодні</button>
@@ -168,6 +174,7 @@
   let dateStr = qs.get("d") || "";
   let isEmergency = qs.get("e") === "1";
   let p220 = qs.get("p");
+  let pSince = Number(qs.get("pt") || 0);
 
   function parseIntervals(raw) {
     if (!raw || raw === "none") return [];
@@ -183,7 +190,10 @@
   let activeTab = "today";
 
   document.getElementById("groupTitle").textContent = "Черга " + group;
-  function updatePowerBadge(val) {
+  function updatePowerBadge(val, sinceTs) {
+    if (sinceTs !== undefined && !isNaN(Number(sinceTs)) && Number(sinceTs) > 0) {
+      pSince = Number(sinceTs);
+    }
     if (val === "1" || val === "0") {
       p220 = val;
       const pill = document.getElementById("powerPill");
@@ -193,8 +203,25 @@
         ? '<span class="dot-live"></span> Є 220V'
         : '<span class="dot-off"></span> Немає 220V';
     }
+    renderPowerSince();
   }
-  updatePowerBadge(p220);
+
+  function renderPowerSince() {
+    const el = document.getElementById("powerSince");
+    if (!el || !pSince || (p220 !== "1" && p220 !== "0")) return;
+    const d = new Date(pSince * 1000);
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    const diffSec = Math.max(0, Math.floor(Date.now() / 1000) - pSince);
+    const h = Math.floor(diffSec / 3600);
+    const m = Math.floor((diffSec % 3600) / 60);
+    const dur = (h && m) ? (h + " год " + m + " хв") : (h ? (h + " год") : (m + " хв"));
+    el.textContent = p220 === "1"
+      ? ("Увімкнули о " + hh + ":" + mm + " • зі світлом " + dur)
+      : ("Вимкнули о " + hh + ":" + mm + " • без світла " + dur);
+    el.classList.add("visible");
+  }
+  updatePowerBadge(p220, pSince);
 
   function applyStateData(st) {
     if (!st || typeof st !== "object") return;
@@ -209,7 +236,9 @@
       hasTomorrow = st.t !== null && st.t !== "none";
       tomorrowIvs = parseIntervals(st.t);
     }
-    if (st.p !== undefined) updatePowerBadge(String(st.p));
+    if (st.p !== undefined || st.pt !== undefined) {
+      updatePowerBadge(st.p !== undefined ? String(st.p) : p220, st.pt);
+    }
     if (typeof render === "function") render();
   }
 
@@ -231,7 +260,7 @@
     try {
       localStorage.setItem("dtek_last_state", JSON.stringify({
         g: group, d: dateStr, o: qs.get("o") || "", t: qs.get("t") ?? "none",
-        e: isEmergency ? "1" : "0", p: p220 || ""
+        e: isEmergency ? "1" : "0", p: p220 || "", pt: pSince ? String(pSince) : ""
       }));
     } catch (err) {}
   }
@@ -333,6 +362,7 @@
   const CIRC = 2 * Math.PI * 96;
 
   function render() {
+    renderPowerSince();
     const isToday = activeTab === "today";
     const ivs = isToday ? todayIvs : tomorrowIvs;
     document.getElementById("dateLabel").textContent = "ОДЕСА • " + fmtDateDisplay(dateStr, isToday ? 0 : 1);
