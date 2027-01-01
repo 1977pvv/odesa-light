@@ -370,22 +370,36 @@
     const track = document.getElementById("barTrack");
     track.querySelectorAll(".bar-seg-off").forEach(el => el.remove());
     let offTotal = 0;
-    ivs.forEach(([a, b]) => {
-      offTotal += Math.max(0, b - a);
-      const seg = document.createElement("div");
-      seg.className = "bar-seg-off";
-      seg.style.left = ((a / 1440) * 100).toFixed(2) + "%";
-      seg.style.width = (((b - a) / 1440) * 100).toFixed(2) + "%";
-      track.appendChild(seg);
-    });
+    const showBars = !(isToday && isEmergency) && (isToday || hasTomorrow);
+    track.style.opacity = showBars ? "1" : "0.35";
+    if (showBars) {
+      ivs.forEach(([a, b]) => {
+        offTotal += Math.max(0, b - a);
+        const seg = document.createElement("div");
+        seg.className = "bar-seg-off";
+        seg.style.left = ((a / 1440) * 100).toFixed(2) + "%";
+        seg.style.width = (((b - a) / 1440) * 100).toFixed(2) + "%";
+        track.appendChild(seg);
+      });
+    }
 
     const onTotal = Math.max(0, 1440 - offTotal);
-    document.getElementById("onStat").textContent = "💡 Зі світлом: " + fmtDur(onTotal);
-    document.getElementById("offStat").textContent = "🕯️ Без світла: " + fmtDur(offTotal);
+    if (isToday && isEmergency) {
+      document.getElementById("onStat").textContent = "⚡ Екстрені відключення";
+      document.getElementById("offStat").textContent = "графіки не діють";
+    } else if (!isToday && !hasTomorrow) {
+      document.getElementById("onStat").textContent = "⏳ Очікується графік ДТЕК";
+      document.getElementById("offStat").textContent = "";
+    } else {
+      document.getElementById("onStat").textContent = "💡 Зі світлом: " + fmtDur(onTotal);
+      document.getElementById("offStat").textContent = "🕯 Без світла: " + fmtDur(offTotal);
+    }
 
     const list = document.getElementById("intervalsList");
     list.innerHTML = "";
-    if (!isToday && !hasTomorrow) {
+    if (isToday && isEmergency) {
+      list.innerHTML = '<div class="empty-note">⚡ Діють екстрені відключення — погодинні графіки тимчасово не застосовуються</div>';
+    } else if (!isToday && !hasTomorrow) {
       list.innerHTML = '<div class="empty-note">📅 Графік на завтра ще не опубліковано ДТЕК</div>';
     } else if (ivs.length === 0) {
       list.innerHTML = '<div class="empty-note">✨ Відключень не заплановано</div>';
@@ -424,7 +438,7 @@
     if (isEmergency) {
       const remDay = Math.max(0, 86400 - curSec);
       const ratioDay = Math.min(1, Math.max(0, remDay / 86400));
-      const noPower = (typeof state !== "undefined" && state && state.has_power === false);
+      const noPower = (p220 === "0");
       if (noPower) {
         ring.classList.add("is-off");
         tag.classList.add("is-off");
